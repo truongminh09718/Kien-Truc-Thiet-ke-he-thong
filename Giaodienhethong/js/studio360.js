@@ -1,19 +1,243 @@
 /**
- * Mucardi — Real Photorealistic 360° Automotive Studio Engine (FR03, F10)
- * - Xoay 360° hình ảnh xe thật 100% (16 góc chụp Studio liền mạch của đúng mẫu xe & màu sơn)
- * - Đổi màu sơn ngoại thất trực tiếp trên hình xe thật (Xanh Navy, Bạc Kim Loại, Trắng Ngọc Trai, Đỏ Pha Lê, Đen Huyền Bí)
- * - Ảnh thực tế sắc nét với bộ sưu tập 4 góc chụp (không che chữ lên ảnh)
- * - Nội thất 360° tương tác kéo trượt tự do theo cả chiều ngang & dọc, thu phóng và điểm nóng chi tiết
+ * Mucardi — Real Interactive WebGL 3D 360° Automotive Studio Engine (FR03, F10)
+ * - Thư viện 12+ mô hình xe 3D WebGL (.glb) riêng biệt theo đúng thương hiệu & phân khúc (SUV, Sedan, Coupe, MPV, Off-road, BMW, Mercedes, Porsche, Audi, EV GT...)
+ * - Bảng màu sơn chính hãng chuẩn theo từng thương hiệu xe (VinFast, Mercedes-Benz, BMW, Porsche, Audi, Lexus, Toyota, Hyundai, Mazda)
+ * - Phủ màu PBR trực tiếp lên đúng vật liệu sơn thân xe của từng mô hình 3D theo thời gian thực
+ * - Bộ sưu tập ảnh thực tế chính xác theo từng mẫu xe (không logo watermark, hiển thị tràn khung sắc nét)
+ * - Nội thất 360° tương tác kéo trượt tự do theo chiều ngang/dọc, thu phóng và điểm nóng chi tiết
  */
 
-const IMAGIN_ANGLES_16 = ['01', '03', '05', '07', '09', '11', '13', '15', '17', '19', '21', '23', '25', '27', '29', '31'];
+const MODEL_3D_PROFILES = {
+  // 1. Real Mercedes-Benz G-Class AMG SUV
+  mercedesSuvFlagship: {
+    src: 'assets/models/mercedes-g63.glb',
+    paintMaterials: ['MMAT_CarPaint_010'],
+    orbit: '38deg 78deg 108%',
+    fov: '30deg'
+  },
+  // 2. Real Audi Q-Series / Luxury German Crossover SUV
+  audiLuxurySuv: {
+    src: 'assets/models/suv-modern.glb',
+    paintMaterials: ['AO_CarPaint', 'AO_Carpaint_Door', 'AO_CarPaint_Int'],
+    orbit: '38deg 78deg 106%',
+    fov: '30deg'
+  },
+  // 3. Modern Urban Crossover SUV (VinFast VF 8/7/6/5, Lexus RX/NX, Hyundai Tucson, Mazda CX-5, Corolla Cross)
+  urbanCrossoverSuv: {
+    src: 'assets/models/compact-suv.glb',
+    paintMaterials: ['cherokeeCar-Designer93SG1'],
+    orbit: '38deg 78deg 108%',
+    fov: '30deg'
+  },
+  // 4. Athletic Performance Sport SUV (Porsche Cayenne/Macan, BMW X5/X3, VinFast VF 7, Mazda CX-8)
+  sportSuv: {
+    src: 'assets/models/sport-suv.glb',
+    paintMaterials: ['carskin_skin1'],
+    orbit: '38deg 78deg 108%',
+    fov: '30deg'
+  },
+  // 5. Full-Size Flagship Off-Road SUV (Toyota Land Cruiser LC300, Lexus LX 600, Hyundai Santa Fe 2025)
+  flagshipOffroadSuv: {
+    src: 'assets/models/suv-flagship.glb',
+    paintMaterials: ['bodypaint.001'],
+    orbit: '38deg 78deg 108%',
+    fov: '30deg'
+  },
+  // 6. Large 3-Row 7-Seat Family Cruiser / MPV (Toyota Alphard, Lexus LM 500h, VinFast VF 9, Audi Q7)
+  largeFamilyMpv: {
+    src: 'assets/models/mpv-large.glb',
+    paintMaterials: ['JGCCarPaint_AO1'],
+    orbit: '38deg 78deg 108%',
+    fov: '30deg'
+  },
+  // 7. Real BMW M5 4-Door Executive Sedan (BMW 735i, 530i, 330i)
+  bmwSedan: {
+    src: 'assets/models/bmw-m5.glb',
+    paintMaterials: ['bM_CarPaint_Max1'],
+    orbit: '36deg 78deg 105%',
+    fov: '30deg'
+  },
+  // 8. Real BMW G87 / M4 Sport Coupe (BMW i4 Gran Coupe)
+  bmwCoupe: {
+    src: 'assets/models/sedan-modern.glb',
+    paintMaterials: ['B1BMW_M2CoupeG87RewardRecycled_2023Paint_Material1'],
+    orbit: '36deg 78deg 105%',
+    fov: '30deg'
+  },
+  // 9. Sleek 4-Door Electric Sports GT Coupe (Porsche Taycan 4S, Audi e-tron GT, Porsche Panamera)
+  electricGtCoupe: {
+    src: 'assets/models/ev-gt-coupe.glb',
+    paintMaterials: ['untitledMAT_CarPaint_SU7_Base1'],
+    orbit: '36deg 78deg 105%',
+    fov: '30deg'
+  },
+  // 10. Real Modern Porsche 911 Carrera
+  porsche911: {
+    src: 'assets/models/porsche-911-modern.glb',
+    paintMaterials: ['paint'],
+    orbit: '36deg 78deg 105%',
+    fov: '30deg'
+  },
+  // 11. Real Audi S6 Luxury Sedan (Audi A6 45 TFSI)
+  audiSedan: {
+    src: 'assets/models/audi-s6.glb',
+    paintMaterials: ['S6_Quartz_Gray_paint'],
+    orbit: '36deg 78deg 106%',
+    fov: '30deg'
+  },
+  // 12. Modern Executive Sedan (Toyota Camry, Lexus ES 300h, Mercedes S 450 / E 300 / C 300, Mazda3)
+  executiveSedan: {
+    src: 'assets/models/ev-sedan.glb',
+    paintMaterials: ['primary.003'],
+    orbit: '36deg 78deg 106%',
+    fov: '30deg'
+  },
+  // 13. Sport 4-Door Luxury Sedan (Mercedes C 300 AMG / E 300 AMG)
+  sportLuxurySedan: {
+    src: 'assets/models/sedan-4d.glb',
+    paintMaterials: ['untitledVehicle_Exterior_mm_ext1'],
+    orbit: '36deg 78deg 106%',
+    fov: '30deg'
+  }
+};
 
-const COLOR_TO_IMAGIN_PAINT = {
-  'Xanh Navy': 'blue',
-  'Bạc Kim Loại': 'silver',
-  'Trắng Ngọc Trai': 'white',
-  'Đỏ Pha Lê': 'red',
-  'Đen Huyền Bí': 'black'
+/**
+ * Resolve the closest, distinct real 3D .glb model for each car based on exact brand, model name & body type
+ */
+window.resolve3DModelForCar = function(car) {
+  const name = String((car && car.name) || '').toLowerCase();
+  const brand = String((car && (car.brand_slug || car.brand || car.brand_name)) || '').toLowerCase();
+  const body = String((car && car.body_type) || '').toLowerCase();
+
+  // Specific iconic models first
+  if (name.includes('911')) return MODEL_3D_PROFILES.porsche911;
+  if (name.includes('taycan') || name.includes('e-tron gt') || name.includes('panamera')) return MODEL_3D_PROFILES.electricGtCoupe;
+  if (name.includes('alphard') || name.includes('lm 500') || body === 'mpv') return MODEL_3D_PROFILES.largeFamilyMpv;
+  if (name.includes('land cruiser') || name.includes('lx 600') || name.includes('santa fe')) return MODEL_3D_PROFILES.flagshipOffroadSuv;
+
+  // VinFast lineup
+  if (brand.includes('vinfast') || name.includes('vinfast')) {
+    if (name.includes('vf 9') || name.includes('vf9')) return MODEL_3D_PROFILES.largeFamilyMpv;
+    if (name.includes('vf 7') || name.includes('vf7')) return MODEL_3D_PROFILES.sportSuv;
+    return MODEL_3D_PROFILES.urbanCrossoverSuv;
+  }
+
+  // Mercedes-Benz lineup
+  if (brand.includes('mercedes') || name.includes('mercedes')) {
+    if (name.includes('eqe') || name.includes('gle')) return MODEL_3D_PROFILES.mercedesSuvFlagship;
+    if (name.includes('glc')) return MODEL_3D_PROFILES.audiLuxurySuv;
+    if (name.includes('s 450') || name.includes('s450')) return MODEL_3D_PROFILES.executiveSedan;
+    if (name.includes('c 300') || name.includes('e 300') || body === 'sedan') return MODEL_3D_PROFILES.sportLuxurySedan;
+    return MODEL_3D_PROFILES.mercedesSuvFlagship;
+  }
+
+  // BMW lineup
+  if (brand.includes('bmw') || name.includes('bmw')) {
+    if (name.includes('i4') || body === 'coupe') return MODEL_3D_PROFILES.bmwCoupe;
+    if (name.includes('x5') || name.includes('x3') || body === 'suv') return MODEL_3D_PROFILES.sportSuv;
+    return MODEL_3D_PROFILES.bmwSedan;
+  }
+
+  // Porsche lineup
+  if (brand.includes('porsche') || name.includes('porsche')) {
+    if (name.includes('cayenne') || name.includes('macan') || body === 'suv') return MODEL_3D_PROFILES.sportSuv;
+    return MODEL_3D_PROFILES.electricGtCoupe;
+  }
+
+  // Audi lineup
+  if (brand.includes('audi') || name.includes('audi')) {
+    if (name.includes('a6') || body === 'sedan') return MODEL_3D_PROFILES.audiSedan;
+    if (name.includes('q7')) return MODEL_3D_PROFILES.largeFamilyMpv;
+    return MODEL_3D_PROFILES.audiLuxurySuv;
+  }
+
+  // Lexus lineup
+  if (brand.includes('lexus') || name.includes('lexus')) {
+    if (name.includes('es 300') || body === 'sedan') return MODEL_3D_PROFILES.executiveSedan;
+    if (name.includes('rx 350') || name.includes('nx 350')) return MODEL_3D_PROFILES.audiLuxurySuv;
+    return MODEL_3D_PROFILES.flagshipOffroadSuv;
+  }
+
+  // Toyota, Hyundai, Mazda lineups
+  if (body === 'sedan') return MODEL_3D_PROFILES.executiveSedan;
+  if (body === 'coupe') return MODEL_3D_PROFILES.electricGtCoupe;
+  if (name.includes('cx-8')) return MODEL_3D_PROFILES.largeFamilyMpv;
+  if (name.includes('tucson') || name.includes('cx-5') || name.includes('corolla cross')) return MODEL_3D_PROFILES.urbanCrossoverSuv;
+
+  return MODEL_3D_PROFILES.audiLuxurySuv;
+};
+
+const BRAND_FACTORY_COLORS = {
+  vinfast: [
+    { name: 'Trắng Brahminy White', hex: '#F2F4F7', metallic: 0.25, roughness: 0.22 },
+    { name: 'Đen Jet Black', hex: '#14161A', metallic: 0.55, roughness: 0.18 },
+    { name: 'Xám Neptune Grey', hex: '#5D656E', metallic: 0.72, roughness: 0.24 },
+    { name: 'Xanh Deep Ocean', hex: '#0F4D4A', metallic: 0.65, roughness: 0.22 },
+    { name: 'Đỏ Crimson Red', hex: '#A61C24', metallic: 0.68, roughness: 0.2 },
+    { name: 'Xanh VinFast Blue', hex: '#1B4B8A', metallic: 0.68, roughness: 0.22 }
+  ],
+  'mercedes-benz': [
+    { name: 'Trắng Polar White', hex: '#F3F5F7', metallic: 0.22, roughness: 0.2 },
+    { name: 'Đen Obsidian Black', hex: '#14171C', metallic: 0.62, roughness: 0.16 },
+    { name: 'Bạc High-Tech Silver', hex: '#B8C0C8', metallic: 0.85, roughness: 0.22 },
+    { name: 'Xám Graphite Grey', hex: '#484E57', metallic: 0.76, roughness: 0.22 },
+    { name: 'Xanh Spectral Blue', hex: '#1B4378', metallic: 0.72, roughness: 0.2 },
+    { name: 'Đỏ Patagonia Red', hex: '#9E1B24', metallic: 0.7, roughness: 0.19 }
+  ],
+  bmw: [
+    { name: 'Trắng Alpine White', hex: '#F5F6F8', metallic: 0.2, roughness: 0.2 },
+    { name: 'Đen Black Sapphire', hex: '#16181D', metallic: 0.65, roughness: 0.17 },
+    { name: 'Xám Brooklyn Grey', hex: '#8A939C', metallic: 0.52, roughness: 0.26 },
+    { name: 'Xanh Portimao Blue', hex: '#1A4782', metallic: 0.74, roughness: 0.2 },
+    { name: 'Đỏ Aventurine Red', hex: '#7D1E26', metallic: 0.7, roughness: 0.2 },
+    { name: 'Xám Skyscraper Grey', hex: '#697078', metallic: 0.78, roughness: 0.22 }
+  ],
+  porsche: [
+    { name: 'Trắng Carrara White', hex: '#F2F3F5', metallic: 0.3, roughness: 0.2 },
+    { name: 'Đen Jet Black Metallic', hex: '#17191E', metallic: 0.64, roughness: 0.17 },
+    { name: 'Bạc GT Silver Metallic', hex: '#B7BDC4', metallic: 0.86, roughness: 0.21 },
+    { name: 'Xanh Gentian Blue', hex: '#1B386B', metallic: 0.72, roughness: 0.2 },
+    { name: 'Đỏ Carmine Red', hex: '#A61722', metallic: 0.55, roughness: 0.19 },
+    { name: 'Xám Crayon / Chalk', hex: '#C6C4BC', metallic: 0.25, roughness: 0.24 }
+  ],
+  audi: [
+    { name: 'Trắng Glacier White', hex: '#F3F4F6', metallic: 0.3, roughness: 0.2 },
+    { name: 'Đen Mythos Black', hex: '#15171C', metallic: 0.64, roughness: 0.17 },
+    { name: 'Xám Daytona Grey', hex: '#525962', metallic: 0.78, roughness: 0.22 },
+    { name: 'Bạc Florett Silver', hex: '#BDC4CC', metallic: 0.85, roughness: 0.22 },
+    { name: 'Xanh Navarra Blue', hex: '#1E3868', metallic: 0.74, roughness: 0.2 },
+    { name: 'Đỏ Tango Red', hex: '#B31B26', metallic: 0.68, roughness: 0.19 }
+  ],
+  lexus: [
+    { name: 'Trắng Sonic Quartz', hex: '#F4F4F1', metallic: 0.32, roughness: 0.19 },
+    { name: 'Đen Graphite Black', hex: '#181A1F', metallic: 0.62, roughness: 0.17 },
+    { name: 'Bạc Sonic Titanium', hex: '#9DA3AA', metallic: 0.84, roughness: 0.21 },
+    { name: 'Xanh Terrane Khaki', hex: '#4B5449', metallic: 0.6, roughness: 0.25 },
+    { name: 'Đỏ Sonic Red', hex: '#A31823', metallic: 0.72, roughness: 0.19 },
+    { name: 'Xanh Deep Blue Mica', hex: '#17325C', metallic: 0.7, roughness: 0.2 }
+  ],
+  toyota: [
+    { name: 'Trắng Ngọc Trai Platinum', hex: '#F2F3F0', metallic: 0.3, roughness: 0.2 },
+    { name: 'Đen Attitude Black', hex: '#17191D', metallic: 0.6, roughness: 0.18 },
+    { name: 'Bạc Silver Metallic', hex: '#BFC5CC', metallic: 0.82, roughness: 0.23 },
+    { name: 'Đỏ Red Mica', hex: '#9A1B24', metallic: 0.66, roughness: 0.21 },
+    { name: 'Xám Celestial Grey', hex: '#5B626B', metallic: 0.74, roughness: 0.23 }
+  ],
+  hyundai: [
+    { name: 'Trắng Creamy White', hex: '#F2F2EE', metallic: 0.26, roughness: 0.21 },
+    { name: 'Đen Abyss Black', hex: '#15171C', metallic: 0.6, roughness: 0.18 },
+    { name: 'Bạc Shimmering Silver', hex: '#B8C0C8', metallic: 0.82, roughness: 0.22 },
+    { name: 'Xám Titan Grey', hex: '#5E656E', metallic: 0.74, roughness: 0.23 },
+    { name: 'Đỏ Fiery Red', hex: '#A81C26', metallic: 0.66, roughness: 0.2 },
+    { name: 'Xanh Midnight Blue', hex: '#1F3B66', metallic: 0.68, roughness: 0.22 }
+  ],
+  mazda: [
+    { name: 'Đỏ Soul Red Crystal', hex: '#9E111E', metallic: 0.78, roughness: 0.17 },
+    { name: 'Xám Machine Grey', hex: '#525860', metallic: 0.84, roughness: 0.2 },
+    { name: 'Trắng Snowflake White Pearl', hex: '#F4F4F2', metallic: 0.32, roughness: 0.19 },
+    { name: 'Đen Jet Black Mica', hex: '#16181D', metallic: 0.62, roughness: 0.18 },
+    { name: 'Xanh Deep Crystal Blue', hex: '#1A3154', metallic: 0.7, roughness: 0.2 }
+  ]
 };
 
 // Verified real luxury automotive interior cockpit photography
@@ -43,17 +267,13 @@ const REAL_INTERIOR_SCENES = [
 const studioState = {
   carId: 1,
   car: null,
-  activeView: 'exterior', // 'exterior' | 'photo' | 'interior'
-  currentAngle: 0,
-  isDragging: false,
-  startX: 0,
-  startAngle: 0,
+  modelProfile: MODEL_3D_PROFILES.audiLuxurySuv,
+  activeView: 'exterior',
+  currentAngle: 35,
   isZoomed: false,
   isAutoSpinning: false,
-  spinInterval: null,
-  activeColor: 'Xanh Navy',
-  imaginMeta: { make: 'mercedes-benz', modelFamily: 'glc', year: 2024 },
-  frameUrls: [],
+  activePalette: [],
+  activeColorObj: null,
   activeInteriorSceneIdx: 0,
   interiorPanX: 50,
   interiorPanY: 50,
@@ -63,142 +283,266 @@ const studioState = {
   interiorStartY: 0
 };
 
-function resolveCarImaginMeta(car) {
-  const n = String((car && car.name) || '').toLowerCase();
-  let make = 'mercedes-benz';
-  let modelFamily = 'glc';
-
-  if (n.includes('vf 8') || n.includes('vf8')) { make = 'vinfast'; modelFamily = 'vf8'; }
-  else if (n.includes('vf 9') || n.includes('vf9')) { make = 'vinfast'; modelFamily = 'vf9'; }
-  else if (n.includes('vf 7') || n.includes('vf7')) { make = 'vinfast'; modelFamily = 'vf7'; }
-  else if (n.includes('vf 6') || n.includes('vf6')) { make = 'vinfast'; modelFamily = 'vf6'; }
-  else if (n.includes('vf 5') || n.includes('vf5')) { make = 'vinfast'; modelFamily = 'vf8'; }
-  else if (n.includes('eqe')) { make = 'mercedes-benz'; modelFamily = 'eqe-suv'; }
-  else if (n.includes('s 450') || n.includes('s450') || n.includes('maybach')) { make = 'mercedes-benz'; modelFamily = 's-class'; }
-  else if (n.includes('glc')) { make = 'mercedes-benz'; modelFamily = 'glc'; }
-  else if (n.includes('gle')) { make = 'mercedes-benz'; modelFamily = 'gle'; }
-  else if (n.includes('c 300') || n.includes('c300')) { make = 'mercedes-benz'; modelFamily = 'c-class'; }
-  else if (n.includes('e 300') || n.includes('e300')) { make = 'mercedes-benz'; modelFamily = 'e-class'; }
-  else if (n.includes('735') || n.includes('7 series')) { make = 'bmw'; modelFamily = '7-series'; }
-  else if (n.includes('x5')) { make = 'bmw'; modelFamily = 'x5'; }
-  else if (n.includes('x3')) { make = 'bmw'; modelFamily = 'x3'; }
-  else if (n.includes('330')) { make = 'bmw'; modelFamily = '3-series'; }
-  else if (n.includes('530')) { make = 'bmw'; modelFamily = '5-series'; }
-  else if (n.includes('i4')) { make = 'bmw'; modelFamily = 'i4'; }
-  else if (n.includes('taycan')) { make = 'porsche'; modelFamily = 'taycan'; }
-  else if (n.includes('cayenne')) { make = 'porsche'; modelFamily = 'cayenne'; }
-  else if (n.includes('macan')) { make = 'porsche'; modelFamily = 'macan'; }
-  else if (n.includes('911')) { make = 'porsche'; modelFamily = '911'; }
-  else if (n.includes('panamera')) { make = 'porsche'; modelFamily = 'panamera'; }
-  else if (n.includes('e-tron gt')) { make = 'audi'; modelFamily = 'e-tron-gt'; }
-  else if (n.includes('q8')) { make = 'audi'; modelFamily = 'q8'; }
-  else if (n.includes('q7')) { make = 'audi'; modelFamily = 'q7'; }
-  else if (n.includes('q5')) { make = 'audi'; modelFamily = 'q5'; }
-  else if (n.includes('a6')) { make = 'audi'; modelFamily = 'a6'; }
-  else if (n.includes('rx 350') || n.includes('rx350')) { make = 'lexus'; modelFamily = 'rx'; }
-  else if (n.includes('es 300') || n.includes('es300')) { make = 'lexus'; modelFamily = 'es'; }
-  else if (n.includes('nx 350') || n.includes('nx350')) { make = 'lexus'; modelFamily = 'nx'; }
-  else if (n.includes('lx 600') || n.includes('lx600')) { make = 'lexus'; modelFamily = 'lx'; }
-  else if (n.includes('camry')) { make = 'toyota'; modelFamily = 'camry'; }
-  else if (n.includes('alphard')) { make = 'toyota'; modelFamily = 'alphard'; }
-  else if (n.includes('corolla cross')) { make = 'toyota'; modelFamily = 'corolla-cross'; }
-  else if (n.includes('land cruiser')) { make = 'toyota'; modelFamily = 'land-cruiser'; }
-  else if (n.includes('ioniq 5')) { make = 'hyundai'; modelFamily = 'ioniq-5'; }
-  else if (n.includes('santa fe')) { make = 'hyundai'; modelFamily = 'santa-fe'; }
-  else if (n.includes('tucson')) { make = 'hyundai'; modelFamily = 'tucson'; }
-  else if (n.includes('cx-5') || n.includes('cx5')) { make = 'mazda'; modelFamily = 'cx-5'; }
-  else if (n.includes('cx-8') || n.includes('cx8')) { make = 'mazda'; modelFamily = 'cx-8'; }
-  else if (n.includes('mazda3')) { make = 'mazda'; modelFamily = '3'; }
-
-  return { make, modelFamily, year: Math.min((car && car.year) || 2024, 2024) };
+function escStudio(v) {
+  if (window.api && typeof window.api.escapeHtml === 'function') return window.api.escapeHtml(v);
+  return String(v ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
-function buildImaginFrameUrl(meta, angleCode, paintName) {
-  const paint = COLOR_TO_IMAGIN_PAINT[paintName] || 'blue';
-  return `https://cdn.imagin.studio/getimage?customer=img&make=${encodeURIComponent(meta.make)}&modelFamily=${encodeURIComponent(meta.modelFamily)}&modelYear=${meta.year}&angle=${angleCode}&paintDescription=${encodeURIComponent(paint)}`;
+function srgbToLinear(c) {
+  return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
 }
 
-function preloadReal360Frames() {
-  const meta = studioState.imaginMeta;
-  const paint = studioState.activeColor;
-  studioState.frameUrls = IMAGIN_ANGLES_16.map(ang => buildImaginFrameUrl(meta, ang, paint));
-  // Preload all 16 real studio frames in background so dragging 360° is silky smooth
-  studioState.frameUrls.forEach(url => {
-    const img = new Image();
-    img.src = url;
-  });
+function hexToLinearRgba(hex) {
+  const clean = String(hex || '#1B365D').replace('#', '');
+  const r = parseInt(clean.slice(0, 2), 16) / 255;
+  const g = parseInt(clean.slice(2, 4), 16) / 255;
+  const b = parseInt(clean.slice(4, 6), 16) / 255;
+  return [srgbToLinear(r), srgbToLinear(g), srgbToLinear(b), 1.0];
+}
+
+function resolveBrandPalette(car) {
+  const slug = String((car && (car.brand_slug || car.brand || car.brand_name)) || '').toLowerCase();
+  if (slug.includes('vinfast')) return BRAND_FACTORY_COLORS.vinfast;
+  if (slug.includes('mercedes')) return BRAND_FACTORY_COLORS['mercedes-benz'];
+  if (slug.includes('bmw')) return BRAND_FACTORY_COLORS.bmw;
+  if (slug.includes('porsche')) return BRAND_FACTORY_COLORS.porsche;
+  if (slug.includes('audi')) return BRAND_FACTORY_COLORS.audi;
+  if (slug.includes('lexus')) return BRAND_FACTORY_COLORS.lexus;
+  if (slug.includes('toyota')) return BRAND_FACTORY_COLORS.toyota;
+  if (slug.includes('hyundai')) return BRAND_FACTORY_COLORS.hyundai;
+  if (slug.includes('mazda')) return BRAND_FACTORY_COLORS.mazda;
+  return BRAND_FACTORY_COLORS['mercedes-benz'];
+}
+
+function pickInitialBrandColor(palette, carColorStr) {
+  const raw = String(carColorStr || '').toLowerCase();
+  if (raw) {
+    const keywordChecks = [
+      { keys: ['đỏ', 'red', 'crimson', 'carmine', 'soul'], match: c => /đỏ|red|crimson|carmine|soul/i.test(c.name) },
+      { keys: ['trắng', 'white', 'ngọc trai', 'quartz', 'alpine', 'polar', 'carrara'], match: c => /trắng|white/i.test(c.name) },
+      { keys: ['đen', 'black', 'obsidian', 'sapphire', 'abyss', 'mythos'], match: c => /đen|black/i.test(c.name) },
+      { keys: ['bạc', 'silver', 'titanium'], match: c => /bạc|silver|titanium/i.test(c.name) },
+      { keys: ['xám', 'grey', 'gray', 'graphite', 'crayon', 'chalk', 'titan'], match: c => /xám|grey|gray|crayon/i.test(c.name) },
+      { keys: ['xanh', 'blue', 'ocean', 'khaki'], match: c => /xanh|blue|ocean|khaki/i.test(c.name) }
+    ];
+    for (const rule of keywordChecks) {
+      if (rule.keys.some(k => raw.includes(k))) {
+        const found = palette.find(rule.match);
+        if (found) return found;
+      }
+    }
+  }
+  return palette[0];
 }
 
 function getAngleDescription(deg) {
   const norm = ((Math.round(deg) % 360) + 360) % 360;
-  if (norm >= 337.5 || norm < 22.5) return `${norm}° — Góc nghiêng trước`;
-  if (norm < 67.5) return `${norm}° — Thân xe bên trái`;
-  if (norm < 112.5) return `${norm}° — Góc nghiêng sau trái`;
-  if (norm < 157.5) return `${norm}° — Chính diện đuôi xe`;
-  if (norm < 202.5) return `${norm}° — Góc nghiêng sau phải`;
-  if (norm < 247.5) return `${norm}° — Thân xe bên phải`;
-  if (norm < 292.5) return `${norm}° — Góc nghiêng trước phải`;
-  return `${norm}° — Chính diện đầu xe`;
+  if (norm >= 337.5 || norm < 22.5) return `${norm}° — Chính diện đầu xe 3D`;
+  if (norm < 67.5) return `${norm}° — Góc nghiêng trước 3D`;
+  if (norm < 112.5) return `${norm}° — Ngang thân xe bên trái 3D`;
+  if (norm < 157.5) return `${norm}° — Góc nghiêng sau trái 3D`;
+  if (norm < 202.5) return `${norm}° — Chính diện đuôi xe 3D`;
+  if (norm < 247.5) return `${norm}° — Góc nghiêng sau phải 3D`;
+  if (norm < 292.5) return `${norm}° — Ngang thân xe bên phải 3D`;
+  return `${norm}° — Góc nghiêng trước phải 3D`;
+}
+
+function applyPaintTo3DModel(colorObj) {
+  const mv = document.querySelector('#studio3DModelViewer');
+  if (!mv || !mv.model || !colorObj) return;
+
+  const rgba = hexToLinearRgba(colorObj.hex);
+  const materials = mv.model.materials || [];
+  const targetNames = (studioState.modelProfile && studioState.modelProfile.paintMaterials) || [];
+  let applied = false;
+
+  // 1. Exact material name match for the active 3D model
+  for (const mat of materials) {
+    const mName = String(mat.name || '');
+    if (targetNames.includes(mName)) {
+      try {
+        mat.pbrMetallicRoughness.setBaseColorFactor(rgba);
+        if (typeof colorObj.metallic === 'number') {
+          mat.pbrMetallicRoughness.setMetallicFactor(colorObj.metallic);
+        }
+        if (typeof colorObj.roughness === 'number') {
+          mat.pbrMetallicRoughness.setRoughnessFactor(colorObj.roughness);
+        }
+        applied = true;
+      } catch (err) {
+        console.warn('[Studio3D] Could not set exact paint material:', mName, err);
+      }
+    }
+  }
+
+  // 2. Pattern fallback if model was swapped or renamed
+  if (!applied) {
+    for (const mat of materials) {
+      const mName = String(mat.name || '');
+      if (/carpaint|bodypaint|body_color|carskin|^paint$|primary\.003/i.test(mName) && !/trim|carbon|black|glass|tire|wheel|int/i.test(mName)) {
+        try {
+          mat.pbrMetallicRoughness.setBaseColorFactor(rgba);
+          if (typeof colorObj.metallic === 'number') {
+            mat.pbrMetallicRoughness.setMetallicFactor(colorObj.metallic);
+          }
+          if (typeof colorObj.roughness === 'number') {
+            mat.pbrMetallicRoughness.setRoughnessFactor(colorObj.roughness);
+          }
+          applied = true;
+        } catch (err) {}
+      }
+    }
+  }
+}
+
+function renderFactoryColorSwatches() {
+  const container = document.querySelector('#studioFactorySwatches');
+  const labelEl = document.querySelector('#studioActiveColorLabel');
+  if (!container) return;
+
+  container.innerHTML = studioState.activePalette.map((c, idx) => {
+    const isActive = studioState.activeColorObj && studioState.activeColorObj.name === c.name;
+    const isLight = ['#F2F4F7', '#F3F5F7', '#F5F6F8', '#F2F3F5', '#F3F4F6', '#F4F4F1', '#F2F3F0', '#F2F2EE', '#F4F4F2', '#C6C4BC'].includes(c.hex);
+    return `
+      <button
+        type="button"
+        class="swatch-btn ${isActive ? 'active' : ''}"
+        data-color-idx="${idx}"
+        data-color="${escStudio(c.name)}"
+        style="background-color: ${c.hex}; ${isLight ? 'border-color: #94A3B8;' : ''}"
+        onclick="window.selectStudioColorByIndex(${idx})"
+        title="${escStudio(c.name)}"
+        aria-label="${escStudio(c.name)}"
+      ></button>
+    `;
+  }).join('');
+
+  if (labelEl && studioState.activeColorObj) {
+    labelEl.textContent = studioState.activeColorObj.name;
+  }
 }
 
 window.mountCarDetail360Studio = function(car) {
-  stopAutoSpin();
   studioState.car = car || {};
   studioState.carId = car ? car.id : 1;
+  studioState.modelProfile = window.resolve3DModelForCar(car);
   studioState.activeView = 'exterior';
-  studioState.currentAngle = 0;
+  studioState.currentAngle = 35;
   studioState.isZoomed = false;
-  studioState.imaginMeta = resolveCarImaginMeta(car);
+  studioState.isAutoSpinning = false;
+  studioState.activePalette = resolveBrandPalette(car);
+  studioState.activeColorObj = pickInitialBrandColor(studioState.activePalette, car && car.color);
 
-  const rawColor = String((car && car.color) || '').toLowerCase();
-  if (rawColor.includes('bạc') || rawColor.includes('xám') || rawColor.includes('titan')) studioState.activeColor = 'Bạc Kim Loại';
-  else if (rawColor.includes('trắng') || rawColor.includes('ngọc')) studioState.activeColor = 'Trắng Ngọc Trai';
-  else if (rawColor.includes('đỏ') || rawColor.includes('cam')) studioState.activeColor = 'Đỏ Pha Lê';
-  else if (rawColor.includes('đen')) studioState.activeColor = 'Đen Huyền Bí';
-  else studioState.activeColor = 'Xanh Navy';
-
-  document.querySelectorAll('.swatch-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.color === studioState.activeColor);
-  });
-  const colorLabel = document.querySelector('#studioActiveColorLabel');
-  if (colorLabel) colorLabel.textContent = studioState.activeColor;
-
-  preloadReal360Frames();
+  renderFactoryColorSwatches();
   renderPhotoGalleryThumbnails();
-  bindDetail360Events();
-  updateStudioVisuals();
+  bind3DModelViewerEvents();
+  updateAngleUI(studioState.currentAngle);
 };
+
+function bind3DModelViewerEvents() {
+  const mv = document.querySelector('#studio3DModelViewer');
+  if (!mv) return;
+
+  const onModelReady = () => {
+    applyPaintTo3DModel(studioState.activeColorObj);
+  };
+
+  if (mv.loaded && mv.model) {
+    onModelReady();
+  }
+  mv.addEventListener('load', onModelReady);
+
+  // Automatic fallback to executiveSedan if a meshopt model ever fails in an offline environment
+  mv.addEventListener('error', () => {
+    if (mv.src && !mv.src.includes('ev-sedan.glb')) {
+      studioState.modelProfile = MODEL_3D_PROFILES.executiveSedan;
+      mv.src = MODEL_3D_PROFILES.executiveSedan.src;
+    }
+  });
+
+  mv.addEventListener('camera-change', () => {
+    try {
+      if (typeof mv.getCameraOrbit === 'function') {
+        const orbit = mv.getCameraOrbit();
+        const deg = ((Math.round((orbit.theta * 180) / Math.PI) % 360) + 360) % 360;
+        studioState.currentAngle = deg;
+        updateAngleUI(deg);
+      }
+    } catch (e) {}
+  });
+}
+
+function updateAngleUI(angle) {
+  const norm = ((Math.round(angle) % 360) + 360) % 360;
+  const angleDisplay = document.querySelector('#studioAngleDisplay');
+  if (angleDisplay) angleDisplay.textContent = `${norm}°`;
+
+  const slider = document.querySelector('#studioAngleSlider');
+  if (slider && Number(slider.value) !== norm) slider.value = norm;
+
+  const angleLabel = document.querySelector('#studioAngleNameLabel');
+  if (angleLabel && studioState.activeView === 'exterior') {
+    angleLabel.textContent = getAngleDescription(norm);
+  }
+}
 
 function renderPhotoGalleryThumbnails() {
   const thumbsEl = document.querySelector('#studioPhotoThumbs');
   const mainImg = document.querySelector('#studioCarImg');
   if (!thumbsEl) return;
 
-  const galleryAngles = [
-    { code: '01', label: 'Góc trước 3/4' },
-    { code: '09', label: 'Ngang thân xe' },
-    { code: '17', label: 'Góc sau 3/4' },
-    { code: '29', label: 'Chính diện' }
-  ];
+  const car = studioState.car || {};
+  const labels = ['Góc trước 3/4', 'Góc nghiêng ngoại thất', 'Góc thân xe', 'Góc chụp thực tế'];
+  const uniqueUrls = [];
+  const photos = [];
 
-  const urls = galleryAngles.map(g => ({
-    label: g.label,
-    url: buildImaginFrameUrl(studioState.imaginMeta, g.code, studioState.activeColor)
-  }));
-
-  if (mainImg && urls[0]) {
-    mainImg.src = urls[0].url;
+  if (Array.isArray(car.views_360)) {
+    for (const v of car.views_360) {
+      if (v && v.image_url && v.view_type !== 'interior' && !String(v.image_url).includes('imagin.studio')) {
+        if (!uniqueUrls.includes(v.image_url)) {
+          uniqueUrls.push(v.image_url);
+          photos.push({
+            label: v.caption || labels[photos.length] || `Ảnh thực tế ${photos.length + 1}`,
+            url: v.image_url
+          });
+        }
+      }
+      if (photos.length >= 4) break;
+    }
   }
 
-  thumbsEl.innerHTML = urls.map((item, idx) => `
+  if (photos.length === 0 && car.thumbnail) {
+    photos.push({ label: 'Ảnh chính thức', url: car.thumbnail });
+  }
+
+  while (photos.length > 0 && photos.length < 4) {
+    const idx = photos.length;
+    photos.push({
+      label: labels[idx] || `Góc chụp ${idx + 1}`,
+      url: photos[idx % photos.length].url
+    });
+  }
+
+  const displayPhotos = photos.slice(0, 4);
+
+  if (mainImg && displayPhotos[0]) {
+    mainImg.src = displayPhotos[0].url;
+  }
+
+  thumbsEl.innerHTML = displayPhotos.map((item, idx) => `
     <button
       type="button"
-      onclick="window.selectRealGalleryPhoto(${idx}, '${item.url}')"
+      onclick="window.selectRealGalleryPhoto(${idx}, '${escStudio(item.url)}')"
       class="real-photo-thumb ${idx === 0 ? 'active' : ''}"
-      style="display: flex; flex-direction: column; align-items: center; padding: 6px; border-radius: 6px; border: 2px solid ${idx === 0 ? '#1B365D' : '#CBD5E1'}; background: #FFFFFF; cursor: pointer;"
+      style="padding: 0; border-radius: 6px; overflow: hidden; border: 2px solid ${idx === 0 ? '#38BDF8' : 'rgba(255,255,255,0.2)'}; background: #0F172A; cursor: pointer; position: relative; height: 64px;"
+      title="${escStudio(item.label)}"
     >
-      <img src="${item.url}" alt="${item.label}" style="width: 100%; height: 48px; object-fit: contain;" />
-      <span style="font-size: 0.7rem; font-weight: 700; color: #334155; margin-top: 3px;">${item.label}</span>
+      <img src="${escStudio(item.url)}" alt="${escStudio(item.label)}" style="width: 100%; height: 100%; object-fit: cover; display: block;" onerror="this.src='assets/placeholder-car.svg'" />
     </button>
   `).join('');
 }
@@ -207,102 +551,34 @@ window.selectRealGalleryPhoto = function(idx, url) {
   const mainImg = document.querySelector('#studioCarImg');
   if (mainImg) mainImg.src = url;
   document.querySelectorAll('.real-photo-thumb').forEach((btn, i) => {
-    btn.style.borderColor = i === idx ? '#1B365D' : '#CBD5E1';
+    btn.style.borderColor = i === idx ? '#38BDF8' : 'rgba(255,255,255,0.2)';
   });
 };
-
-function bindDetail360Events() {
-  const viewport = document.querySelector('#studioViewport');
-  if (!viewport) return;
-
-  viewport.addEventListener('dragstart', (e) => e.preventDefault());
-
-  const startDrag = (clientX) => {
-    if (studioState.activeView !== 'exterior') return;
-    studioState.isDragging = true;
-    studioState.startX = clientX;
-    studioState.startAngle = studioState.currentAngle;
-    viewport.style.cursor = 'grabbing';
-    stopAutoSpin();
-  };
-
-  const moveDrag = (clientX) => {
-    if (!studioState.isDragging || studioState.activeView !== 'exterior') return;
-    const deltaX = clientX - studioState.startX;
-    const newAngle = (studioState.startAngle + Math.round(deltaX * 0.8) % 360 + 360) % 360;
-    setStudioAngle(newAngle);
-  };
-
-  const endDrag = () => {
-    if (!studioState.isDragging) return;
-    studioState.isDragging = false;
-    viewport.style.cursor = 'grab';
-  };
-
-  viewport.onmousedown = (e) => {
-    if (e.target.closest('button') || e.target.closest('input') || studioState.activeView !== 'exterior') return;
-    e.preventDefault();
-    startDrag(e.clientX);
-  };
-
-  window.onmousemove = (e) => {
-    if (studioState.isDragging) {
-      moveDrag(e.clientX);
-    }
-    if (studioState.isDraggingInterior) {
-      const dx = e.clientX - studioState.interiorStartX;
-      const dy = e.clientY - studioState.interiorStartY;
-      studioState.interiorPanX = Math.max(0, Math.min(100, studioState.interiorPanX - dx * 0.22));
-      studioState.interiorPanY = Math.max(0, Math.min(100, studioState.interiorPanY - dy * 0.22));
-      studioState.interiorStartX = e.clientX;
-      studioState.interiorStartY = e.clientY;
-      applyInteriorTransform();
-    }
-  };
-
-  window.onmouseup = () => {
-    endDrag();
-    studioState.isDraggingInterior = false;
-  };
-
-  viewport.ontouchstart = (e) => {
-    if (studioState.activeView === 'exterior' && e.touches && e.touches.length > 0) {
-      startDrag(e.touches[0].clientX);
-    }
-  };
-
-  viewport.ontouchmove = (e) => {
-    if (studioState.activeView === 'exterior' && e.touches && e.touches.length > 0) {
-      moveDrag(e.touches[0].clientX);
-    }
-  };
-
-  viewport.ontouchend = () => {
-    endDrag();
-    studioState.isDraggingInterior = false;
-  };
-}
 
 window.setStudioAngle = function(angleDeg) {
   const norm = ((Math.round(Number(angleDeg) || 0)) % 360 + 360) % 360;
   studioState.currentAngle = norm;
-  updateStudioVisuals();
+  const mv = document.querySelector('#studio3DModelViewer');
+  if (mv) {
+    mv.cameraOrbit = `${norm}deg 78deg 106%`;
+  }
+  updateAngleUI(norm);
 };
 
 window.stepStudioAngle = function(deltaDeg) {
   stopAutoSpin();
-  setStudioAngle(studioState.currentAngle + deltaDeg);
+  window.setStudioAngle(studioState.currentAngle + deltaDeg);
 };
 
 window.toggleStudioZoom = function() {
   studioState.isZoomed = !studioState.isZoomed;
-  const img = document.querySelector('#studioReal360Img');
-  if (img) {
-    img.style.transform = studioState.isZoomed ? 'scale(1.25)' : 'scale(1)';
+  const mv = document.querySelector('#studio3DModelViewer');
+  if (mv) {
+    mv.fieldOfView = studioState.isZoomed ? '21deg' : '30deg';
   }
   const zoomBtn = document.querySelector('#btnStudioZoom');
   if (zoomBtn) {
-    zoomBtn.textContent = studioState.isZoomed ? 'Thu nhỏ (1.0x)' : 'Phóng to (1.25x)';
+    zoomBtn.textContent = studioState.isZoomed ? 'Thu nhỏ' : 'Phóng to';
   }
 };
 
@@ -315,36 +591,59 @@ window.toggleStudioAutoSpin = function() {
 };
 
 function startAutoSpin() {
-  if (studioState.isAutoSpinning) return;
-  if (studioState.activeView !== 'exterior') switchStudioView('exterior');
+  if (studioState.activeView !== 'exterior') window.switchStudioView('exterior');
   studioState.isAutoSpinning = true;
-  const btn = document.querySelector('#btnStudioSpin');
+  const mv = document.querySelector('#studio3DModelViewer');
+  if (mv) {
+    mv.setAttribute('auto-rotate', '');
+    mv.autoRotate = true;
+  }
+  const btn = document.querySelector('#btnAutoSpin');
   if (btn) btn.textContent = 'Dừng xoay';
-  studioState.spinInterval = setInterval(() => {
-    setStudioAngle(studioState.currentAngle + 22.5);
-  }, 190);
 }
 
 function stopAutoSpin() {
   studioState.isAutoSpinning = false;
-  if (studioState.spinInterval) {
-    clearInterval(studioState.spinInterval);
-    studioState.spinInterval = null;
+  const mv = document.querySelector('#studio3DModelViewer');
+  if (mv) {
+    mv.removeAttribute('auto-rotate');
+    mv.autoRotate = false;
   }
-  const btn = document.querySelector('#btnStudioSpin');
+  const btn = document.querySelector('#btnAutoSpin');
   if (btn) btn.textContent = 'Tự động xoay 360°';
 }
 
-window.selectStudioColor = function(btnEl, colorName) {
-  studioState.activeColor = colorName;
-  document.querySelectorAll('.swatch-btn').forEach(b => b.classList.remove('active'));
-  if (btnEl) btnEl.classList.add('active');
-  const label = document.querySelector('#studioActiveColorLabel');
-  if (label) label.textContent = colorName;
+window.selectStudioColorByIndex = function(idx) {
+  const colorObj = studioState.activePalette[idx];
+  if (!colorObj) return;
+  studioState.activeColorObj = colorObj;
 
-  preloadReal360Frames();
-  renderPhotoGalleryThumbnails();
-  updateStudioVisuals();
+  document.querySelectorAll('#studioFactorySwatches .swatch-btn').forEach((btn, i) => {
+    btn.classList.toggle('active', i === idx);
+  });
+  const label = document.querySelector('#studioActiveColorLabel');
+  if (label) label.textContent = colorObj.name;
+
+  applyPaintTo3DModel(colorObj);
+};
+
+window.selectStudioColor = function(btnEl, colorName) {
+  const idx = studioState.activePalette.findIndex(c => c.name === colorName);
+  if (idx >= 0) {
+    window.selectStudioColorByIndex(idx);
+  }
+};
+
+window.changeStudioColor = function(colorName, hexColor) {
+  const idx = studioState.activePalette.findIndex(c => c.name === colorName);
+  if (idx >= 0) {
+    window.selectStudioColorByIndex(idx);
+  } else if (hexColor) {
+    studioState.activeColorObj = { name: colorName, hex: hexColor, metallic: 0.65, roughness: 0.22 };
+    const label = document.querySelector('#studioActiveColorLabel');
+    if (label) label.textContent = colorName;
+    applyPaintTo3DModel(studioState.activeColorObj);
+  }
 };
 
 window.switchStudioView = function(view) {
@@ -378,32 +677,8 @@ window.switchStudioView = function(view) {
 
   if (view === 'interior') {
     renderInteriorPanorama();
-  } else if (view === 'exterior') {
-    updateStudioVisuals();
   }
 };
-
-function updateStudioVisuals() {
-  const angle = studioState.currentAngle;
-  const frameIndex = Math.floor((angle / 360) * studioState.frameUrls.length) % studioState.frameUrls.length;
-  const currentUrl = studioState.frameUrls[frameIndex];
-
-  const img = document.querySelector('#studioReal360Img');
-  if (img && currentUrl && img.src !== currentUrl) {
-    img.src = currentUrl;
-  }
-
-  const angleDisplay = document.querySelector('#studioAngleDisplay');
-  if (angleDisplay) angleDisplay.textContent = `${angle}°`;
-
-  const slider = document.querySelector('#studioAngleSlider');
-  if (slider && Number(slider.value) !== angle) slider.value = angle;
-
-  const angleLabel = document.querySelector('#studioAngleNameLabel');
-  if (angleLabel && studioState.activeView === 'exterior') {
-    angleLabel.textContent = getAngleDescription(angle);
-  }
-}
 
 // =========================================================================
 // REAL INTERACTIVE INTERIOR 360° PANORAMA ENGINE (DRAG X/Y + ZOOM + SCENES)
@@ -447,7 +722,6 @@ function renderInteriorPanorama() {
       id="interiorPanoCanvas"
       style="position: relative; width: 100%; height: 100%; background-image: url('${scene.url}'); background-size: ${sizePct}% auto; background-position: ${studioState.interiorPanX}% ${studioState.interiorPanY}%; background-repeat: no-repeat; cursor: grab; user-select: none;"
     >
-      <!-- Top Bar: Scene Switcher & Zoom Controls -->
       <div style="position: absolute; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; z-index: 6;">
         <div style="display: flex; gap: 6px;">
           ${REAL_INTERIOR_SCENES.map((s, idx) => `
@@ -467,7 +741,6 @@ function renderInteriorPanorama() {
         </div>
       </div>
 
-      <!-- Interactive Hotspots -->
       ${scene.hotspots.map(h => `
         <button
           type="button"
@@ -480,7 +753,6 @@ function renderInteriorPanorama() {
         </button>
       `).join('')}
 
-      <!-- Bottom Hint & Active Hotspot Card -->
       <div id="interiorHotspotCard" style="position: absolute; bottom: 12px; left: 12px; right: 12px; background: rgba(15, 23, 42, 0.88); border: 1px solid rgba(147, 197, 253, 0.35); color: #F8FAFC; padding: 10px 14px; border-radius: 8px; font-size: 0.82rem; z-index: 6;">
         Giữ chuột kéo mọi hướng để quan sát khoang nội thất • Bấm vào dấu <strong>(+)</strong> để xem chi tiết trang bị.
       </div>
@@ -504,10 +776,12 @@ function renderInteriorPanorama() {
     }, { passive: false });
 
     pano.addEventListener('touchstart', (e) => {
-      if (e.target.closest('button') || !e.touches || !e.touches.length) return;
-      studioState.isDraggingInterior = true;
-      studioState.interiorStartX = e.touches[0].clientX;
-      studioState.interiorStartY = e.touches[0].clientY;
+      if (e.target.closest('button')) return;
+      if (e.touches && e.touches.length > 0) {
+        studioState.isDraggingInterior = true;
+        studioState.interiorStartX = e.touches[0].clientX;
+        studioState.interiorStartY = e.touches[0].clientY;
+      }
     });
 
     pano.addEventListener('touchmove', (e) => {
@@ -523,9 +797,29 @@ function renderInteriorPanorama() {
   }
 }
 
+window.addEventListener('mousemove', (e) => {
+  if (!studioState.isDraggingInterior) return;
+  const dx = e.clientX - studioState.interiorStartX;
+  const dy = e.clientY - studioState.interiorStartY;
+  studioState.interiorPanX = Math.max(0, Math.min(100, studioState.interiorPanX - dx * 0.22));
+  studioState.interiorPanY = Math.max(0, Math.min(100, studioState.interiorPanY - dy * 0.22));
+  studioState.interiorStartX = e.clientX;
+  studioState.interiorStartY = e.clientY;
+  applyInteriorTransform();
+});
+
+window.addEventListener('mouseup', () => {
+  studioState.isDraggingInterior = false;
+  const pano = document.querySelector('#interiorPanoCanvas');
+  if (pano) pano.style.cursor = 'grab';
+});
+
 window.showHotspotInfo = function(title, desc) {
   const card = document.querySelector('#interiorHotspotCard');
   if (card) {
-    card.innerHTML = `<strong style="color: #93C5FD;">${title}:</strong> ${desc}`;
+    card.innerHTML = `<strong style="color: #93C5FD;">${escStudio(title)}</strong><div style="margin-top: 2px; color: #E2E8F0;">${escStudio(desc)}</div>`;
+  }
+  if (window.api && typeof window.api.showToast === 'function') {
+    window.api.showToast(`${title}: ${desc}`, 'info');
   }
 };

@@ -13,6 +13,13 @@
   <!-- Stylesheets -->
   <link rel="stylesheet" href="css/luxury-theme.css" />
   <link rel="stylesheet" href="css/components.css" />
+
+  <!-- Google Model Viewer for Real Interactive 3D 360° Vehicles -->
+  <script>
+    window.ModelViewerElement = window.ModelViewerElement || {};
+    window.ModelViewerElement.meshoptDecoderLocation = 'https://cdn.jsdelivr.net/npm/meshoptimizer@0.20.0/meshopt_decoder.js';
+  </script>
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
 </head>
 <body>
 
@@ -50,10 +57,10 @@
                 <div>
                   <div class="mega-col-title">Kiểu dáng thân xe</div>
                   <ul class="mega-list">
-                    <li><a href="#inventory" class="mega-link" onclick="applyBodyFilter('SUV')">SUV Gầm cao</a></li>
-                    <li><a href="#inventory" class="mega-link" onclick="applyBodyFilter('Sedan')">Sedan Sang trọng</a></li>
-                    <li><a href="#inventory" class="mega-link" onclick="applyBodyFilter('Coupe')">Coupe Thể thao</a></li>
-                    <li><a href="#inventory" class="mega-link" onclick="applyBodyFilter('MPV')">MPV Gia đình</a></li>
+                    <li><a href="#inventory" class="mega-link" onclick="applyBodyFilter('SUV', event)">SUV Gầm cao</a></li>
+                    <li><a href="#inventory" class="mega-link" onclick="applyBodyFilter('Sedan', event)">Sedan Sang trọng</a></li>
+                    <li><a href="#inventory" class="mega-link" onclick="applyBodyFilter('Coupe', event)">Coupe Thể thao</a></li>
+                    <li><a href="#inventory" class="mega-link" onclick="applyBodyFilter('MPV', event)">MPV Gia đình</a></li>
                   </ul>
                 </div>
 
@@ -61,25 +68,12 @@
                 <div>
                   <div class="mega-col-title">Công nghệ &amp; Dịch vụ</div>
                   <ul class="mega-list">
-                    <li><a href="#" class="mega-link" onclick="openCarDetailModal(1); return false;">Trải nghiệm 360°</a></li>
+                    <li><a href="#" class="mega-link" onclick="window.open360CarPickerModal(); return false;">Trải nghiệm 360°</a></li>
                     <li><a href="#compareSection" class="mega-link">So sánh đối đầu</a></li>
                     <li><a href="#finance" class="mega-link">Dự toán trả góp</a></li>
                     <li><a href="#showrooms" class="mega-link">Hệ thống Showroom</a></li>
                     <li><a href="#" class="mega-link" onclick="window.openBookingModal(); return false;">Đặt lịch lái thử</a></li>
                   </ul>
-                </div>
-
-                <!-- Col 4: Featured Flagship -->
-                <div>
-                  <div class="mega-featured-card">
-                    <div>
-                      <span class="mega-featured-badge">FLAGSHIP 2026</span>
-                      <div class="mega-featured-title">VinFast VF 8 Plus</div>
-                      <div class="mega-featured-price">1.250.000.000 ₫</div>
-                      <img src="https://images.unsplash.com/photo-1542282088-72c9c27ed0cd?w=400" alt="VF 8" class="mega-featured-img" onerror="this.src='assets/placeholder-car.svg'" />
-                    </div>
-                    <button class="btn btn--tech btn--sm" onclick="openCarDetailModal(1)">Chi tiết &amp; 360°</button>
-                  </div>
                 </div>
               </div>
             </div>
@@ -117,7 +111,7 @@
       <ul class="drawer-nav-list">
         <li><a href="#inventory" class="drawer-nav-link" onclick="toggleMobileDrawer()">Danh mục xe</a></li>
         <li><a href="#compareSection" class="drawer-nav-link" onclick="toggleMobileDrawer()">So sánh 2 xe</a></li>
-        <li><a href="#" class="drawer-nav-link" onclick="toggleMobileDrawer(); openCarDetailModal(1); return false;">Chi tiết &amp; 360°</a></li>
+        <li><a href="#" class="drawer-nav-link" onclick="toggleMobileDrawer(); window.open360CarPickerModal(); return false;">Trải nghiệm 360°</a></li>
         <li><a href="#finance" class="drawer-nav-link" onclick="toggleMobileDrawer()">Dự toán trả góp</a></li>
         <li><a href="#showrooms" class="drawer-nav-link" onclick="toggleMobileDrawer()">Hệ thống Showroom</a></li>
         <li style="margin-top: 20px; border-top: var(--border-subtle); padding-top: 16px;">
@@ -603,6 +597,27 @@
         <button class="btn btn--text" onclick="clearCompareList()">
           Xóa tất cả
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       9A. MODAL: CHỌN DÒNG XE TRẢI NGHIỆM 3D 360°
+       ========================================================================= -->
+  <div class="modal-overlay" id="studio360PickerModal" style="z-index: 1080;">
+    <div class="modal-dialog modal-dialog--lg">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title">Chọn Dòng Xe Trải Nghiệm 3D 360°</h3>
+          <div style="font-size: 0.82rem; color: var(--color-text-muted); margin-top: 2px;">
+            Chọn thương hiệu và mẫu xe để mở phòng trưng bày xoay 3D 360° cùng bảng màu sơn chính hãng
+          </div>
+        </div>
+        <button class="modal-close-btn" onclick="window.close360CarPickerModal()">×</button>
+      </div>
+      <div class="modal-body" style="padding: 20px 24px;">
+        <div id="picker360BrandTabs" style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;"></div>
+        <div id="picker360CarsGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; max-height: 460px; overflow-y: auto; padding-right: 4px;"></div>
       </div>
     </div>
   </div>
@@ -1350,8 +1365,11 @@
         }
       };
 
-      // Close mega menu when clicking a link inside it or clicking outside
+      // Close mega menu when clicking an action link inside it (except brand tabs that open inline models)
       megaMenu.addEventListener('click', (e) => {
+        if (e.target.closest('[data-keep-mega-open="true"]')) {
+          return;
+        }
         if (e.target.closest('a, button')) {
           setTimeout(() => exploreItem.classList.remove('mega-open'), 80);
         }

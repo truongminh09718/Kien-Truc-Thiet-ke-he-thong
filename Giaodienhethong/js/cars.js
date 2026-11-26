@@ -17,6 +17,11 @@ const catalogState = {
 
 const carsCacheById = {};
 let allCatalogCarsForCompare = [];
+let loadedBrandsList = [];
+
+window.getAllMucardiCars = function() {
+  return allCatalogCarsForCompare || [];
+};
 
 function escCar(text) {
   if (window.api && typeof window.api.escapeHtml === 'function') {
@@ -70,6 +75,8 @@ async function loadBrands() {
     brandList = window.MUCARDI_FALLBACK_BRANDS;
   }
 
+  loadedBrandsList = brandList;
+
   const brandSelect = document.querySelector('#brandFilter');
   if (brandSelect) {
     brandSelect.innerHTML = '<option value="">Tất cả hãng xe</option>';
@@ -85,7 +92,13 @@ async function loadBrands() {
   if (megaBrandList) {
     megaBrandList.innerHTML = brandList.slice(0, 9).map(b => `
       <li>
-        <a href="#inventory" class="mega-link" data-brand-slug="${escCar(b.slug)}" onclick="applyBrandFilter(this.dataset.brandSlug)">
+        <a
+          href="#inventory"
+          class="mega-link mega-brand-item"
+          data-brand-slug="${escCar(b.slug)}"
+          data-brand-name="${escCar(b.name)}"
+          onclick="applyBrandFilter(this.dataset.brandSlug, this.dataset.brandName, event); return false;"
+        >
           <span>${escCar(b.name)}</span>
           <span class="brand-count">${Number(b.car_count !== undefined ? b.car_count : b.count) || 0} xe</span>
         </a>
@@ -93,6 +106,89 @@ async function loadBrands() {
     `).join('');
   }
 }
+
+/**
+ * 3D 360° Car Picker Modal (triggered from "Trải nghiệm 360°" in Mega Menu / Mobile Drawer / Studio)
+ */
+window.open360CarPickerModal = async function(initialBrandSlug = '') {
+  const megaItem = document.querySelector('#navExploreItem');
+  if (megaItem) megaItem.classList.remove('mega-open');
+
+  const modal = document.querySelector('#studio360PickerModal');
+  if (!modal) return;
+
+  if (!allCatalogCarsForCompare.length) {
+    await loadAllCarsForCompareDropdowns();
+  }
+
+  modal.classList.add('open');
+  window.render360PickerGrid(initialBrandSlug);
+};
+
+window.close360CarPickerModal = function() {
+  const modal = document.querySelector('#studio360PickerModal');
+  if (modal) modal.classList.remove('open');
+};
+
+window.render360PickerGrid = function(activeBrandSlug = '') {
+  const tabsEl = document.querySelector('#picker360BrandTabs');
+  const gridEl = document.querySelector('#picker360CarsGrid');
+  if (!tabsEl || !gridEl) return;
+
+  const allCars = allCatalogCarsForCompare || [];
+  const brands = loadedBrandsList || [];
+
+  tabsEl.innerHTML = `
+    <button
+      type="button"
+      class="btn btn--sm ${!activeBrandSlug ? 'btn--primary' : 'btn--outline'}"
+      onclick="window.render360PickerGrid('')"
+    >
+      Tất cả (${allCars.length})
+    </button>
+    ${brands.map(b => `
+      <button
+        type="button"
+        class="btn btn--sm ${activeBrandSlug === b.slug ? 'btn--primary' : 'btn--outline'}"
+        onclick="window.render360PickerGrid('${escCar(b.slug)}')"
+      >
+        ${escCar(b.name)} (${Number(b.car_count !== undefined ? b.car_count : b.count) || 0})
+      </button>
+    `).join('')}
+  `;
+
+  const filtered = activeBrandSlug
+    ? allCars.filter(c => String(c.brand_slug || '').toLowerCase() === String(activeBrandSlug).toLowerCase())
+    : allCars;
+
+  gridEl.innerHTML = filtered.map(car => {
+    const thumb = sanitizeCarUrl(car.thumbnail, 'assets/placeholder-car.svg');
+    const stock = Number(car.stock_quantity) || 1;
+    return `
+      <div
+        onclick="window.close360CarPickerModal(); openCarDetailModal(${Number(car.id)});"
+        style="border: 1px solid #E2E8F0; border-radius: 10px; overflow: hidden; background: #FFFFFF; cursor: pointer; transition: all 0.18s ease; display: flex; flex-direction: column;"
+        onmouseover="this.style.borderColor='#2563EB'; this.style.transform='translateY(-2px)'; this.style.boxShadow='0 10px 20px rgba(15,23,42,0.08)';"
+        onmouseout="this.style.borderColor='#E2E8F0'; this.style.transform='none'; this.style.boxShadow='none';"
+      >
+        <div style="position: relative; height: 132px; background: #0F172A; overflow: hidden;">
+          <img src="${escCar(thumb)}" alt="${escCar(car.name)}" style="width: 100%; height: 100%; object-fit: cover; display: block;" loading="lazy" onerror="this.src='assets/placeholder-car.svg'" />
+          <span style="position: absolute; top: 8px; left: 8px; background: rgba(15,23,42,0.82); color: #fff; font-size: 0.68rem; font-weight: 700; padding: 3px 7px; border-radius: 4px;">
+            ${escCar(car.brand || 'MUCARDI')}
+          </span>
+          <span style="position: absolute; bottom: 8px; right: 8px; background: rgba(37,99,235,0.92); color: #fff; font-size: 0.68rem; font-weight: 800; padding: 3px 8px; border-radius: 4px;">
+            3D 360°
+          </span>
+        </div>
+        <div style="padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; flex: 1;">
+          <div style="font-size: 0.88rem; font-weight: 800; color: var(--color-navy); line-height: 1.3;">${escCar(car.name)}</div>
+          <div style="font-size: 0.78rem; color: var(--color-text-muted);">${escCar(car.body_type || '')} • ${escCar(car.fuel_type || '')} • Sẵn kho: ${stock} xe</div>
+          <div style="font-size: 0.9rem; font-weight: 900; color: #1D4ED8; margin-top: auto; padding-top: 4px;">${formatVND(car.price)}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+};
 
 async function loadAllCarsForCompareDropdowns() {
   try {
@@ -114,28 +210,65 @@ async function loadAllCarsForCompareDropdowns() {
   }
 }
 
-window.applyBrandFilter = function(brandSlug) {
-  const brandSelect = document.querySelector('#brandFilter');
-  if (brandSelect) {
-    brandSelect.value = brandSlug;
-  }
-  catalogState.brand = brandSlug;
+window.applyBrandFilter = function(brandSlug, brandName, event) {
+  if (event) event.preventDefault();
+
+  // Reset other filters so all models of the chosen brand appear cleanly in the catalog
+  catalogState.brand = brandSlug || '';
+  catalogState.body = '';
+  catalogState.fuel = '';
+  catalogState.condition = '';
+  catalogState.min_price = '';
+  catalogState.max_price = '';
+  catalogState.q = '';
   catalogState.page = 1;
+
+  const brandSelect = document.querySelector('#brandFilter');
+  if (brandSelect) brandSelect.value = catalogState.brand;
+  ['#bodyFilter', '#fuelFilter', '#conditionFilter', '#priceFilter', '#queryFilter'].forEach(sel => {
+    const el = document.querySelector(sel);
+    if (el) el.value = '';
+  });
+
   const megaItem = document.querySelector('#navExploreItem');
   if (megaItem) megaItem.classList.remove('mega-open');
+
   fetchCars();
+
+  const inventoryEl = document.querySelector('#inventory');
+  if (inventoryEl) {
+    inventoryEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 };
 
-window.applyBodyFilter = function(bodyType) {
-  const bodySelect = document.querySelector('#bodyFilter');
-  if (bodySelect) {
-    bodySelect.value = bodyType;
-  }
-  catalogState.body = bodyType;
+window.applyBodyFilter = function(bodyType, event) {
+  if (event) event.preventDefault();
+
+  catalogState.brand = '';
+  catalogState.body = bodyType || '';
+  catalogState.fuel = '';
+  catalogState.condition = '';
+  catalogState.min_price = '';
+  catalogState.max_price = '';
+  catalogState.q = '';
   catalogState.page = 1;
+
+  const bodySelect = document.querySelector('#bodyFilter');
+  if (bodySelect) bodySelect.value = catalogState.body;
+  ['#brandFilter', '#fuelFilter', '#conditionFilter', '#priceFilter', '#queryFilter'].forEach(sel => {
+    const el = document.querySelector(sel);
+    if (el) el.value = '';
+  });
+
   const megaItem = document.querySelector('#navExploreItem');
   if (megaItem) megaItem.classList.remove('mega-open');
+
   fetchCars();
+
+  const inventoryEl = document.querySelector('#inventory');
+  if (inventoryEl) {
+    inventoryEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 };
 
 function setupFilterListeners() {
@@ -266,7 +399,15 @@ async function fetchCars() {
     if (statusContainer) {
       const startIdx = total > 0 ? (page - 1) * limit + 1 : 0;
       const endIdx = Math.min(page * limit, total);
-      statusContainer.innerHTML = `Hiển thị <strong>${startIdx}–${endIdx}</strong> trên tổng số <strong>${total}</strong> mẫu xe (${page}/${totalPages})`;
+      const activeBrandObj = catalogState.brand
+        ? loadedBrandsList.find(b => b.slug === catalogState.brand)
+        : null;
+      const filterSuffix = activeBrandObj
+        ? ` — Hãng: <strong>${escCar(activeBrandObj.name)}</strong> <button type="button" onclick="resetCatalogFilters()" style="margin-left: 8px; padding: 2px 8px; border-radius: 4px; border: 1px solid #CBD5E1; background: #F8FAFC; color: #1B365D; font-size: 0.78rem; font-weight: 700; cursor: pointer;">Xem tất cả</button>`
+        : (catalogState.body
+          ? ` — Kiểu dáng: <strong>${escCar(catalogState.body)}</strong> <button type="button" onclick="resetCatalogFilters()" style="margin-left: 8px; padding: 2px 8px; border-radius: 4px; border: 1px solid #CBD5E1; background: #F8FAFC; color: #1B365D; font-size: 0.78rem; font-weight: 700; cursor: pointer;">Xem tất cả</button>`
+          : '');
+      statusContainer.innerHTML = `Hiển thị <strong>${startIdx}–${endIdx}</strong> trên tổng số <strong>${total}</strong> mẫu xe (${page}/${totalPages})${filterSuffix}`;
     }
 
     if (!cars || cars.length === 0) {
@@ -483,24 +624,35 @@ window.openCarDetailModal = async function(carId) {
     const safeDetailThumb = sanitizeCarUrl(car.thumbnail, 'assets/placeholder-car.svg');
     const monthlyEst = formatVND(Math.round((Number(car.price) || 1000000000) * 0.7 / 60));
     const carIdNum = Number(car.id) || 1;
+    const brandNameStr = String(car.brand || car.brand_name || 'MUCARDI');
+    const watermarkTitle = String(car.name || '')
+      .replace(new RegExp('^' + brandNameStr.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*', 'i'), '')
+      .replace(/\s*\([^)]*\)/g, '')
+      .replace(/\b20\d{2}\b/g, '')
+      .trim()
+      .toUpperCase() || brandNameStr.toUpperCase();
+
+    const modelCfg = typeof window.resolve3DModelForCar === 'function'
+      ? window.resolve3DModelForCar(car)
+      : { src: 'assets/models/car-3d.glb', orbit: '35deg 78deg 105%', fov: '30deg' };
 
     body.innerHTML = `
       <div class="detail-360-master-grid" style="display: grid; grid-template-columns: 1.35fr 1fr; gap: 28px; align-items: start;">
         
-        <!-- LEFT COLUMN: REAL PHOTOREALISTIC 360° STUDIO -->
-        <div class="studio-container" style="border-radius: 14px; padding: 20px; background: linear-gradient(160deg, #0F172A 0%, #1B365D 100%); color: #fff;">
+        <!-- LEFT COLUMN: REAL WEBGL 3D 360° STUDIO (HONDA-STYLE CLEAN STUDIO) -->
+        <div class="studio-container" style="border-radius: 14px; padding: 18px; background: linear-gradient(160deg, #0F172A 0%, #1B365D 100%); color: #fff;">
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.12);">
             <div>
               <div style="font-size: 0.74rem; text-transform: uppercase; letter-spacing: 1.5px; color: #93C5FD; font-weight: 800;">
-                SHOWROOM 360° THỰC TẾ
+                SHOWROOM 3D 360° TƯƠNG TÁC
               </div>
               <div id="studioAngleNameLabel" style="font-size: 0.92rem; font-weight: 700; color: #F8FAFC; margin-top: 2px;">
-                0° — Góc nghiêng trước
+                35° — Góc nghiêng trước 3D
               </div>
             </div>
             <div class="studio-view-toggle" style="display: flex; gap: 4px; background: rgba(255,255,255,0.08); padding: 4px; border-radius: 8px;">
               <button type="button" class="studio-view-btn active" id="btnViewExterior" onclick="switchStudioView('exterior')">
-                Xoay 360°
+                Xoay 3D 360°
               </button>
               <button type="button" class="studio-view-btn" id="btnViewPhoto" onclick="switchStudioView('photo')">
                 Ảnh thực tế
@@ -515,97 +667,127 @@ window.openCarDetailModal = async function(carId) {
           <div
             class="studio-viewport"
             id="studioViewport"
-            style="position: relative; height: 390px; background: radial-gradient(ellipse at 50% 72%, #E2E8F0 0%, #CBD5E1 42%, #1E293B 100%); border-radius: 10px; overflow: hidden; cursor: grab; user-select: none; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,0.14);"
+            style="position: relative; height: 410px; background: linear-gradient(180deg, #F8FAFC 0%, #EEF2F7 64%, #DCE3EC 100%); border-radius: 10px; overflow: hidden; user-select: none; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,0.18);"
           >
-            <!-- 1. REAL PHOTOREALISTIC 360° CAR TURNTABLE -->
-            <div id="studioExteriorView" style="display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; position: relative;">
-              <div style="position: absolute; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: center; z-index: 5; pointer-events: none;">
-                <div style="background: rgba(15, 23, 42, 0.72); color: #F8FAFC; padding: 5px 12px; border-radius: 6px; font-size: 0.76rem; font-weight: 600;">
-                  Kéo chuột sang trái / phải để xoay 360°
-                </div>
-                <span class="badge badge--navy" id="studioAngleDisplay" style="font-size: 0.84rem; padding: 5px 11px; background: rgba(15, 23, 42, 0.82); color: #fff; font-weight: 800;">0°</span>
+            <!-- 1. REAL INTERACTIVE WEBGL 3D 360° VIEWER -->
+            <div id="studioExteriorView" style="display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; position: relative; background: radial-gradient(ellipse at 50% 72%, #FFFFFF 0%, #EDF2F7 58%, #DDE4EE 100%);">
+              <!-- Subtle oversized Honda-style model name backdrop -->
+              <div style="position: absolute; top: 18%; left: 50%; transform: translateX(-50%); font-size: clamp(2rem, 4.4vw, 3.6rem); font-weight: 900; letter-spacing: 5px; color: rgba(100, 116, 139, 0.16); white-space: nowrap; pointer-events: none; user-select: none; z-index: 1; text-align: center; max-width: 92%; overflow: hidden; text-overflow: ellipsis;">
+                ${escCar(watermarkTitle)}
               </div>
 
-              <!-- Studio turntable floor ring -->
-              <div style="position: absolute; bottom: 26px; width: 78%; height: 64px; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(15,23,42,0.28) 0%, rgba(15,23,42,0.08) 58%, transparent 74%); border: 1px solid rgba(255,255,255,0.45); pointer-events: none;"></div>
+              <!-- Top Floating Info & Quick Model Switch -->
+              <div style="position: absolute; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: center; z-index: 6; pointer-events: none;">
+                <div style="background: rgba(15, 23, 42, 0.78); color: #F8FAFC; padding: 5px 11px; border-radius: 999px; font-size: 0.74rem; font-weight: 600;">
+                  Kéo chuột để xoay mô hình 3D 360°
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px; pointer-events: auto;">
+                  <button
+                    type="button"
+                    onclick="window.open360CarPickerModal()"
+                    style="background: #FFFFFF; color: #1B365D; border: 1px solid #CBD5E1; border-radius: 999px; padding: 4px 11px; font-size: 0.74rem; font-weight: 800; cursor: pointer; box-shadow: 0 2px 6px rgba(15,23,42,0.08);"
+                  >
+                    Đổi dòng xe
+                  </button>
+                  <span id="studioAngleDisplay" style="font-size: 0.8rem; padding: 4px 10px; border-radius: 999px; background: #1B365D; color: #fff; font-weight: 800;">35°</span>
+                </div>
+              </div>
 
-              <button
-                type="button"
-                onclick="stepStudioAngle(-22.5)"
-                title="Xoay trái"
-                style="position: absolute; left: 12px; z-index: 6; width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.3); background: rgba(15,23,42,0.68); color: #fff; font-size: 1.15rem; cursor: pointer;"
-              >
-                ‹
-              </button>
-
-              <img
-                id="studioReal360Img"
-                src="${escCar(safeDetailThumb)}"
+              <!-- Real WebGL 3D GLB Model Viewer (Per-Brand & Body-Type Model!) -->
+              <model-viewer
+                id="studio3DModelViewer"
+                src="${escCar(modelCfg.src)}"
                 alt="${escCar(car.name)}"
-                draggable="false"
-                style="position: relative; z-index: 3; max-width: 90%; max-height: 310px; object-fit: contain; transition: transform 0.25s ease; filter: drop-shadow(0 18px 22px rgba(15, 23, 42, 0.35)); pointer-events: none;"
-                onerror="this.src='${escCar(safeDetailThumb)}'"
-              />
-
-              <button
-                type="button"
-                onclick="stepStudioAngle(22.5)"
-                title="Xoay phải"
-                style="position: absolute; right: 12px; z-index: 6; width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.3); background: rgba(15,23,42,0.68); color: #fff; font-size: 1.15rem; cursor: pointer;"
+                camera-controls
+                interaction-prompt="none"
+                shadow-intensity="1.25"
+                shadow-softness="0.72"
+                exposure="1.08"
+                environment-image="neutral"
+                camera-orbit="${escCar(modelCfg.orbit || '35deg 78deg 105%')}"
+                min-camera-orbit="auto 48deg auto"
+                max-camera-orbit="auto 89deg auto"
+                field-of-view="${escCar(modelCfg.fov || '30deg')}"
+                rotation-per-second="26deg"
+                style="width: 100%; height: 100%; position: relative; z-index: 3; --poster-color: transparent; cursor: grab;"
               >
-                ›
-              </button>
+                <div slot="progress-bar" style="position: absolute; bottom: 58px; left: 50%; transform: translateX(-50%); background: rgba(15, 23, 42, 0.82); color: #F8FAFC; padding: 6px 14px; border-radius: 999px; font-size: 0.76rem; font-weight: 700;">
+                  Đang tải mô hình 3D ${escCar(car.name)}...
+                </div>
+              </model-viewer>
+
+              <!-- Honda-style Curved 360° Turntable Arc Control -->
+              <div style="position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); width: 76%; display: flex; flex-direction: column; align-items: center; z-index: 6; pointer-events: none;">
+                <svg viewBox="0 0 360 32" style="width: 100%; max-width: 340px; height: 24px; overflow: visible; margin-bottom: -14px;" aria-hidden="true">
+                  <path d="M 12 6 Q 180 34 348 6" fill="none" stroke="rgba(100, 116, 139, 0.35)" stroke-width="1.6" stroke-dasharray="4 3" />
+                </svg>
+                <div style="display: inline-flex; align-items: center; gap: 10px; background: rgba(255, 255, 255, 0.94); border: 1px solid #CBD5E1; border-radius: 999px; padding: 4px 12px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12); pointer-events: auto;">
+                  <button
+                    type="button"
+                    onclick="stepStudioAngle(-45)"
+                    title="Xoay trái 45°"
+                    style="width: 26px; height: 26px; border-radius: 50%; border: none; background: #F1F5F9; color: #0F172A; font-size: 1rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center;"
+                  >
+                    ‹
+                  </button>
+                  <span style="font-size: 0.78rem; font-weight: 900; color: #1B365D; letter-spacing: 0.6px;">360°</span>
+                  <button
+                    type="button"
+                    onclick="stepStudioAngle(45)"
+                    title="Xoay phải 45°"
+                    style="width: 26px; height: 26px; border-radius: 50%; border: none; background: #F1F5F9; color: #0F172A; font-size: 1rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center;"
+                  >
+                    ›
+                  </button>
+                </div>
+              </div>
             </div>
 
-            <!-- 2. CLEAN REAL PHOTO GALLERY VIEW (No 360 text overlay!) -->
-            <div id="studioPhotoView" style="display: none; flex-direction: column; align-items: center; justify-content: space-between; width: 100%; height: 100%; background: #F1F5F9; padding: 14px;">
-              <div style="flex: 1; display: flex; align-items: center; justify-content: center; width: 100%; overflow: hidden;">
+            <!-- 2. CLEAN FULL-BLEED REAL PHOTO GALLERY VIEW (No watermarks, no overlaid text!) -->
+            <div id="studioPhotoView" style="display: none; flex-direction: column; width: 100%; height: 100%; background: #0F172A;">
+              <div style="flex: 1; width: 100%; min-height: 0; position: relative; overflow: hidden; background: #0F172A;">
                 <img
                   src="${escCar(safeDetailThumb)}"
                   alt="${escCar(car.name)}"
                   id="studioCarImg"
-                  style="max-width: 96%; max-height: 270px; object-fit: contain; border-radius: 8px; filter: drop-shadow(0 10px 18px rgba(15,23,42,0.18));"
+                  style="width: 100%; height: 100%; object-fit: cover; object-position: center; display: block;"
                   onerror="this.src='assets/placeholder-car.svg'"
                 />
               </div>
-              <div id="studioPhotoThumbs" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; margin-top: 10px;"></div>
+              <div id="studioPhotoThumbs" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; padding: 10px; background: #1E293B; border-top: 1px solid rgba(255,255,255,0.12);"></div>
             </div>
 
             <!-- 3. REAL INTERACTIVE INTERIOR 360° PANORAMA VIEW -->
             <div id="studioInteriorView" style="display: none; width: 100%; height: 100%; position: relative; background: #090D16;"></div>
           </div>
 
-          <!-- Clean 360 Tool Controls (No cluttered subtitle buttons!) -->
+          <!-- Clean 3D Studio Controls & Authentic Brand Factory Paint Swatches -->
           <div id="studioExteriorControls" style="margin-top: 14px;">
-            <div style="background: rgba(255,255,255,0.07); padding: 12px 16px; border-radius: 8px; margin-bottom: 12px;">
+            <div style="background: rgba(255,255,255,0.07); padding: 10px 14px; border-radius: 8px; margin-bottom: 12px;">
               <input
                 type="range"
                 id="studioAngleSlider"
                 min="0"
                 max="359"
                 step="1"
-                value="0"
+                value="35"
                 oninput="window.setStudioAngle(this.value)"
                 style="width: 100%; accent-color: #38BDF8; cursor: ew-resize; height: 7px;"
               />
             </div>
 
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
-              <div class="color-swatches" style="display: flex; align-items: center; gap: 10px;">
-                <span style="font-size: 0.8rem; color: #CBD5E1; font-weight: 600;">Màu sơn:</span>
-                <div class="swatch-group" style="display: flex; gap: 6px;">
-                  <button type="button" class="swatch-btn active" data-color="Xanh Navy" style="background-color: #1B365D;" onclick="changeStudioColor('Xanh Navy', '#1B365D')" title="Xanh Navy"></button>
-                  <button type="button" class="swatch-btn" data-color="Bạc Kim Loại" style="background-color: #C0C0C0;" onclick="changeStudioColor('Bạc Kim Loại', '#C0C0C0')" title="Bạc Kim Loại"></button>
-                  <button type="button" class="swatch-btn" data-color="Trắng Ngọc Trai" style="background-color: #E9E7DF;" onclick="changeStudioColor('Trắng Ngọc Trai', '#E9E7DF')" title="Trắng Ngọc Trai"></button>
-                  <button type="button" class="swatch-btn" data-color="Đỏ Pha Lê" style="background-color: #9F1825;" onclick="changeStudioColor('Đỏ Pha Lê', '#9F1825')" title="Đỏ Pha Lê"></button>
-                  <button type="button" class="swatch-btn" data-color="Đen Huyền Bí" style="background-color: #1A1D20;" onclick="changeStudioColor('Đen Huyền Bí', '#1A1D20')" title="Đen Huyền Bí"></button>
+              <div class="color-swatches" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <span style="font-size: 0.8rem; color: #CBD5E1; font-weight: 600;">Màu hãng:</span>
+                <div id="studioFactorySwatches" class="swatch-group" style="display: flex; gap: 7px; flex-wrap: wrap;">
+                  <!-- Populated per brand by studio360.js -->
                 </div>
-                <span id="studioActiveColorLabel" style="font-size: 0.82rem; color: #93C5FD; font-weight: 700;">${escCar(car.color || 'Xanh Navy')}</span>
+                <span id="studioActiveColorLabel" style="font-size: 0.82rem; color: #93C5FD; font-weight: 700;">${escCar(car.color || 'Chính hãng')}</span>
               </div>
 
               <div style="display: flex; gap: 8px;">
                 <button type="button" class="btn btn--outline-white btn--sm" id="btnStudioZoom" onclick="toggleStudioZoom()">
-                  Phóng to (1.2x)
+                  Phóng to
                 </button>
                 <button type="button" class="btn btn--outline-white btn--sm" id="btnAutoSpin" onclick="toggleStudioAutoSpin()">
                   Tự động xoay 360°

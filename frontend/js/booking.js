@@ -33,9 +33,27 @@
   }
 
   /**
-   * Open the Test Drive Booking Wizard Modal
+   * Open the Test Drive Booking Wizard Modal (MANDATORY LOGIN REQUIRED)
    */
   window.openBookingModal = async function (carId, carName) {
+    const token = window.api && typeof window.api.getToken === 'function'
+      ? window.api.getToken()
+      : localStorage.getItem('fastcar_token');
+    const user = window.api && typeof window.api.getUser === 'function'
+      ? window.api.getUser()
+      : null;
+
+    if (!token || !user) {
+      window._pendingBookingAfterLogin = { carId: carId || null, carName: carName || '' };
+      if (window.api && typeof window.api.showToast === 'function') {
+        window.api.showToast('Vui lòng đăng nhập tài khoản Mucardi để đặt lịch lái thử!', 'info');
+      }
+      if (typeof window.openAuthModal === 'function') {
+        window.openAuthModal('login');
+      }
+      return;
+    }
+
     const modal = document.querySelector('#testDriveModal');
     if (!modal) return;
 
@@ -50,8 +68,18 @@
     goToBookingStep(1);
     loadShowroomsList();
 
-    // Prefill user data if logged in
+    // Prefill user data since user is authenticated
     prefillUserData();
+  };
+
+  window.switchBookingCar = async function (newCarId) {
+    const parsedId = parseInt(newCarId, 10);
+    if (!parsedId) return;
+    selectedSlot = null;
+    await loadBookingCar(parsedId);
+    if (currentStep === 2) {
+      fetchAvailableSlots();
+    }
   };
 
   window.closeBookingModal = function () {
@@ -79,19 +107,31 @@
     if (!header) return;
 
     const formattedPrice = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(car.price || 0);
-    const defaultThumb = 'https://images.unsplash.com/photo-1617788138017-80ad40651399?auto=format&fit=crop&w=160&q=80';
+    const defaultThumb = 'https://images.unsplash.com/photo-1617788138017-80ad40651399?auto=format&fit=crop&w=400&q=80';
     const safeThumb = safeBookingUrl(car.thumbnail, defaultThumb);
+    const catalogCars = Array.isArray(window.getAllMucardiCars ? window.getAllMucardiCars() : null)
+      ? window.getAllMucardiCars()
+      : [];
+
     header.innerHTML = `
       <div class="booking-car-card">
-        <img src="${escBooking(safeThumb)}" alt="${escBooking(car.name)}" class="booking-car-thumb" onerror="this.src='${defaultThumb}'" />
-        <div class="booking-car-details">
+        <img src="${escBooking(safeThumb)}" alt="${escBooking(car.name)}" class="booking-car-thumb" style="object-fit: cover;" onerror="this.src='${defaultThumb}'" />
+        <div class="booking-car-details" style="flex: 1;">
           <div class="booking-car-title">${escBooking(car.name)}</div>
           <div class="booking-car-tags">
-            <span class="badge badge--pill badge--navy">${escBooking(car.brand || 'FastCar')}</span>
+            <span class="badge badge--pill badge--navy">${escBooking(car.brand || 'Mucardi')}</span>
             <span class="badge badge--pill badge--silver">${escBooking(car.body_type || 'SUV')}</span>
             <span class="badge badge--pill badge--blue">${escBooking(car.fuel_type || 'Xăng')}</span>
           </div>
           <div class="booking-car-price">${formattedPrice}</div>
+          ${catalogCars.length > 1 ? `
+            <div style="margin-top: 8px;">
+              <label style="font-size: 0.74rem; font-weight: 700; color: var(--color-text-muted); display: block; margin-bottom: 3px;">Đổi mẫu xe lái thử:</label>
+              <select class="filter-select" style="width: 100%; max-width: 340px; padding: 6px 10px; font-size: 0.82rem;" onchange="window.switchBookingCar(this.value)">
+                ${catalogCars.map(c => `<option value="${Number(c.id)}" ${Number(c.id) === Number(car.id) ? 'selected' : ''}>${escBooking(c.brand || '')} — ${escBooking(c.name)}</option>`).join('')}
+              </select>
+            </div>
+          ` : ''}
         </div>
       </div>
     `;
@@ -222,12 +262,12 @@
       const disabledAttr = isAvailable ? '' : 'disabled';
       const statusClass = isAvailable ? (isSelected ? 'active' : 'available') : 'occupied';
       const statusBadge = isAvailable
-        ? (isSelected ? '✓ Đã chọn' : 'Còn trống')
+        ? (isSelected ? 'Đã chọn' : 'Còn trống')
         : 'Đã kín';
 
       return `
         <button type="button" class="slot-pill ${statusClass}" ${disabledAttr} onclick="window.selectBookingSlot('${s.time}')">
-          <span class="slot-time">⏰ ${s.time}</span>
+          <span class="slot-time">${s.time}</span>
           <span class="slot-status-badge">${statusBadge}</span>
         </button>
       `;
@@ -419,12 +459,12 @@
       } else {
         chipsContainer.innerHTML = `
           <div style="font-size: 0.82rem; font-weight: 700; color: #991B1B; margin-bottom: 6px;">
-            💡 Khung giờ gợi ý còn trống ngay cho xe này:
+            Khung giờ gợi ý còn trống ngay cho xe này:
           </div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
             ${suggestions.map(slot => `
               <button type="button" class="btn btn--sm btn--outline" style="background:#fff; border-color:#DC2626; color:#DC2626; font-weight:700;" data-slot="${escBooking(slot)}" onclick="window.applySuggestedSlot(this.dataset.slot)">
-                ⏰ ${escBooking(slot)} (Chọn ngay)
+                ${escBooking(slot)} (Chọn ngay)
               </button>
             `).join('')}
           </div>
@@ -470,11 +510,11 @@
             </div>
             <div class="ticket-row">
               <span class="ticket-label">Ngày hẹn:</span>
-              <span class="ticket-value">📅 ${escBooking(data.booking_date)}</span>
+              <span class="ticket-value">${escBooking(data.booking_date)}</span>
             </div>
             <div class="ticket-row">
               <span class="ticket-label">Khung giờ:</span>
-              <span class="ticket-value">⏰ ${escBooking(data.time_slot)}</span>
+              <span class="ticket-value">${escBooking(data.time_slot)}</span>
             </div>
             <div class="ticket-row">
               <span class="ticket-label">Khách hàng:</span>
@@ -491,7 +531,7 @@
           </div>
         </div>
         <div class="ticket-footer">
-          <span>✓ Đã gửi mã xác nhận SMS tới số ${escBooking(data.customer_phone)}</span>
+          <span>Đã gửi mã xác nhận tới số ${escBooking(data.customer_phone)}</span>
         </div>
       </div>
     `;

@@ -246,6 +246,18 @@ window.switchAuthTab = function(tab) {
   }
 };
 
+function resumePendingActionAfterLogin() {
+  if (window._pendingBookingAfterLogin) {
+    const pending = window._pendingBookingAfterLogin;
+    window._pendingBookingAfterLogin = null;
+    if (typeof window.openBookingModal === 'function') {
+      setTimeout(() => {
+        window.openBookingModal(pending.carId, pending.carName);
+      }, 220);
+    }
+  }
+}
+
 function setupAuthModalListeners() {
   // 1. Login form submission with strict UPPERCASE CAPTCHA verification
   const loginForm = document.querySelector('#loginForm');
@@ -286,6 +298,7 @@ function setupAuthModalListeners() {
           window.api.showToast(`Đăng nhập thành công. Xin chào ${res.user.full_name || 'Quý khách'}!`, 'success');
           closeAuthModal();
           updateHeaderAuthState();
+          resumePendingActionAfterLogin();
         }
       } catch (err) {
         generateLoginCaptcha();
@@ -326,6 +339,7 @@ function setupAuthModalListeners() {
         window.api.showToast(`Xác thực tài khoản thành công! Chào mừng ${res.user.full_name}.`, 'success');
         closeAuthModal();
         updateHeaderAuthState();
+        resumePendingActionAfterLogin();
       } catch (err) {
         window.api.showToast(err.message, 'error');
       }
@@ -354,6 +368,8 @@ function setupAuthModalListeners() {
         const redirect = new URLSearchParams(window.location.search).get('redirect');
         if (redirect === 'admin') {
           window.location.href = 'admin.html';
+        } else {
+          resumePendingActionAfterLogin();
         }
       } catch (err) {
         window.api.showToast(err.message, 'error');
@@ -518,6 +534,7 @@ window.addEventListener('message', (event) => {
     window.api.showToast(`Đăng nhập ${providerLabel} thành công! Xin chào ${data.user.full_name || data.user.email}.`, 'success');
     closeAuthModal();
     updateHeaderAuthState();
+    resumePendingActionAfterLogin();
   } else if (data.type === 'MUCARDI_OAUTH_ERROR' && data.error) {
     window.api.showToast(data.error, 'error');
   }

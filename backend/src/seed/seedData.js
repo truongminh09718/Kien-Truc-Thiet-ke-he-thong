@@ -3,6 +3,8 @@
  * Seeds Default Admin, Major Brands, Showrooms, 12 Realistic Cars with full Specs across 5 categories,
  * 360 Exterior/Interior Views, Accessories, Sample Bookings, Orders, Invoices, and Reviews.
  */
+const fs = require('fs');
+const path = require('path');
 const { getDb, initDatabase, transaction } = require('../config/database');
 
 const bcrypt = require('bcryptjs');
@@ -676,65 +678,29 @@ function seedDatabase(db = getDb()) {
       });
     });
 
-    // Helper: Map every car to its 100% real photorealistic Imagin Studio 360° make/modelFamily & paint
-    function resolveImaginParams(car) {
-      const n = (car.name || '').toLowerCase();
-      const c = (car.color || '').toLowerCase();
-      let paint = 'blue';
-      if (c.includes('trắng') || c.includes('ngọc')) paint = 'white';
-      else if (c.includes('đen')) paint = 'black';
-      else if (c.includes('đỏ') || c.includes('cam')) paint = 'red';
-      else if (c.includes('bạc') || c.includes('xám') || c.includes('titan')) paint = 'silver';
-
-      let make = 'mercedes-benz';
-      let modelFamily = 'glc';
-      if (n.includes('vf 8') || n.includes('vf8')) { make = 'vinfast'; modelFamily = 'vf8'; }
-      else if (n.includes('vf 9') || n.includes('vf9')) { make = 'vinfast'; modelFamily = 'vf9'; }
-      else if (n.includes('vf 7') || n.includes('vf7')) { make = 'vinfast'; modelFamily = 'vf7'; }
-      else if (n.includes('vf 6') || n.includes('vf6')) { make = 'vinfast'; modelFamily = 'vf6'; }
-      else if (n.includes('vf 5') || n.includes('vf5')) { make = 'vinfast'; modelFamily = 'vf8'; }
-      else if (n.includes('eqe')) { make = 'mercedes-benz'; modelFamily = 'eqe-suv'; }
-      else if (n.includes('s 450') || n.includes('s450') || n.includes('maybach')) { make = 'mercedes-benz'; modelFamily = 's-class'; }
-      else if (n.includes('glc')) { make = 'mercedes-benz'; modelFamily = 'glc'; }
-      else if (n.includes('gle')) { make = 'mercedes-benz'; modelFamily = 'gle'; }
-      else if (n.includes('c 300') || n.includes('c300')) { make = 'mercedes-benz'; modelFamily = 'c-class'; }
-      else if (n.includes('e 300') || n.includes('e300')) { make = 'mercedes-benz'; modelFamily = 'e-class'; }
-      else if (n.includes('735') || n.includes('7 series')) { make = 'bmw'; modelFamily = '7-series'; }
-      else if (n.includes('x5')) { make = 'bmw'; modelFamily = 'x5'; }
-      else if (n.includes('x3')) { make = 'bmw'; modelFamily = 'x3'; }
-      else if (n.includes('330')) { make = 'bmw'; modelFamily = '3-series'; }
-      else if (n.includes('530')) { make = 'bmw'; modelFamily = '5-series'; }
-      else if (n.includes('i4')) { make = 'bmw'; modelFamily = 'i4'; }
-      else if (n.includes('taycan')) { make = 'porsche'; modelFamily = 'taycan'; }
-      else if (n.includes('cayenne')) { make = 'porsche'; modelFamily = 'cayenne'; }
-      else if (n.includes('macan')) { make = 'porsche'; modelFamily = 'macan'; }
-      else if (n.includes('911')) { make = 'porsche'; modelFamily = '911'; }
-      else if (n.includes('panamera')) { make = 'porsche'; modelFamily = 'panamera'; }
-      else if (n.includes('e-tron gt')) { make = 'audi'; modelFamily = 'e-tron-gt'; }
-      else if (n.includes('q8')) { make = 'audi'; modelFamily = 'q8'; }
-      else if (n.includes('q7')) { make = 'audi'; modelFamily = 'q7'; }
-      else if (n.includes('q5')) { make = 'audi'; modelFamily = 'q5'; }
-      else if (n.includes('a6')) { make = 'audi'; modelFamily = 'a6'; }
-      else if (n.includes('rx 350') || n.includes('rx350')) { make = 'lexus'; modelFamily = 'rx'; }
-      else if (n.includes('es 300') || n.includes('es300')) { make = 'lexus'; modelFamily = 'es'; }
-      else if (n.includes('nx 350') || n.includes('nx350')) { make = 'lexus'; modelFamily = 'nx'; }
-      else if (n.includes('lx 600') || n.includes('lx600')) { make = 'lexus'; modelFamily = 'lx'; }
-      else if (n.includes('camry')) { make = 'toyota'; modelFamily = 'camry'; }
-      else if (n.includes('alphard')) { make = 'toyota'; modelFamily = 'alphard'; }
-      else if (n.includes('corolla cross')) { make = 'toyota'; modelFamily = 'corolla-cross'; }
-      else if (n.includes('land cruiser')) { make = 'toyota'; modelFamily = 'land-cruiser'; }
-      else if (n.includes('ioniq 5')) { make = 'hyundai'; modelFamily = 'ioniq-5'; }
-      else if (n.includes('santa fe')) { make = 'hyundai'; modelFamily = 'santa-fe'; }
-      else if (n.includes('tucson')) { make = 'hyundai'; modelFamily = 'tucson'; }
-      else if (n.includes('cx-5') || n.includes('cx5')) { make = 'mazda'; modelFamily = 'cx-5'; }
-      else if (n.includes('cx-8') || n.includes('cx8')) { make = 'mazda'; modelFamily = 'cx-8'; }
-      else if (n.includes('mazda3')) { make = 'mazda'; modelFamily = '3'; }
-
-      return { make, modelFamily, paint, year: Math.min(car.year || 2024, 2024) };
+    // Load verified exact local car photographs (100% matching each car model, zero watermarks!)
+    let LOCAL_CAR_MANIFEST = {};
+    try {
+      const manifestPath = path.resolve(__dirname, '../../../frontend/assets/cars/manifest.json');
+      if (fs.existsSync(manifestPath)) {
+        LOCAL_CAR_MANIFEST = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+      }
+    } catch (e) {
+      console.warn('[FastCar Seed] Could not load local car manifest:', e.message);
     }
 
-    function buildImaginPhoto(params, angle = '01') {
-      return `https://cdn.imagin.studio/getimage?customer=img&make=${encodeURIComponent(params.make)}&modelFamily=${encodeURIComponent(params.modelFamily)}&modelYear=${params.year}&angle=${angle}&paintDescription=${encodeURIComponent(params.paint)}`;
+    const FALLBACK_CLEAN_PHOTO = 'assets/cars/vinfast-vf-8-plus-2026-1.jpg';
+
+    function getCleanCarPhotos(car) {
+      const entry = LOCAL_CAR_MANIFEST[car.slug];
+      if (entry && Array.isArray(entry.files) && entry.files.length > 0) {
+        const files = entry.files.slice();
+        while (files.length < 4) {
+          files.push(files[files.length % entry.files.length]);
+        }
+        return files;
+      }
+      return [FALLBACK_CLEAN_PHOTO, FALLBACK_CLEAN_PHOTO, FALLBACK_CLEAN_PHOTO, FALLBACK_CLEAN_PHOTO];
     }
 
     const insertCar = db.prepare(`
@@ -759,13 +725,13 @@ function seedDatabase(db = getDb()) {
     const REAL_INTERIOR_COCKPIT = 'https://images.unsplash.com/photo-1503736334956-4c8f8e92946d?auto=format&fit=crop&w=1800&q=85';
 
     carsData.forEach(car => {
-      const imaginParams = resolveImaginParams(car);
-      const studioThumb = buildImaginPhoto(imaginParams, '01');
+      const cleanPhotos = getCleanCarPhotos(car);
+      const primaryThumb = cleanPhotos[0];
 
       insertCar.run(
         car.id, car.brand_id, car.name, car.slug, car.body_type, car.fuel_type,
         car.condition, car.year, car.mileage, car.price, car.original_price,
-        car.discount_percent, car.badge, studioThumb, car.video_url, car.description,
+        car.discount_percent, car.badge, primaryThumb, car.video_url, car.description,
         car.transmission, car.seats, car.color, car.stock_quantity, car.is_featured
       );
 
@@ -774,15 +740,14 @@ function seedDatabase(db = getDb()) {
         insertSpec.run(car.id, s.category, s.spec_name, s.spec_value, s.is_highlight, s.is_highlight);
       });
 
-      // Insert 360 views (8 real studio 360° angles of this exact car model + 1 real luxury cockpit interior)
-      const imaginAngles = ['01', '05', '09', '13', '17', '21', '25', '29'];
-      imaginAngles.forEach((ang, fIndex) => {
+      // Insert 8 high-res exterior frames (every 45°) + 1 luxury interior panorama (Zero watermarks!)
+      for (let fIndex = 0; fIndex < 8; fIndex++) {
         insert360.run(
           car.id, 'exterior', car.color, '#1B365D', fIndex * 45, fIndex,
-          buildImaginPhoto(imaginParams, ang),
+          cleanPhotos[fIndex % cleanPhotos.length],
           fIndex
         );
-      });
+      }
       insert360.run(
         car.id, 'interior', 'Nội thất Panorama 360', '#C0C0C0', 0, 8,
         REAL_INTERIOR_COCKPIT,

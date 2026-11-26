@@ -21,3 +21,6 @@ backend/data/
 npm-debug.log*
 .DS_Store
 Thumbs.db
+
+# Accidental nested clone folder
+Giaodienhethong/Kien-Truc-Thiet-ke-he-thong/
