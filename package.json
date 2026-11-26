@@ -1,0 +1,14 @@
+{
+  "name": "mucardi-fastcar-workspace",
+  "version": "1.0.0",
+  "description": "Mucardi Automotive E-Commerce Platform (Root Workspace)",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "node --watch backend/server.js",
+    "seed": "node backend/src/seed/seedData.js",
+    "test": "npm --prefix backend test",
+    "e2e": "node e2e_tests/run_tests.js"
+  },
+  "private": true
+}

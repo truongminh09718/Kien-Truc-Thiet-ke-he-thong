@@ -1,0 +1,23 @@
+# Environment & Secrets (NEVER commit real SMTP / OAuth secrets)
+.env
+**/.env
+*.env.local
+
+# Dependencies
+node_modules/
+**/node_modules/
+
+# SQLite Database runtime files (auto-created & seeded via npm run seed)
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.db
+*.db-shm
+*.db-wal
+backend/data/
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

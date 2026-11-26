@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mucardi Admin Portal — Hệ Thống Quản Trị Kho Xe, Đơn Hàng &amp; AI (FastCar Việt Nam)</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/luxury-theme.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+<body>
+
+  <div class="admin-layout">
+    <!-- Admin Sidebar -->
+    <aside class="admin-sidebar">
+      <div class="admin-sidebar-header">
+        <img src="assets/logo-fastcar.svg" alt="FastCar Logo" style="height: 32px; filter: brightness(1.5);" />
+        <span class="brand-title">ADMIN</span>
+      </div>
+
+      <ul class="admin-sidebar-nav">
+        <li class="admin-nav-item active" data-tab="cars">
+          <a href="#" onclick="switchAdminTab('cars'); return false;">
+            <span>Kho xe &amp; Sản phẩm</span>
+          </a>
+        </li>
+        <li class="admin-nav-item" data-tab="studio360">
+          <a href="#" onclick="switchAdminTab('studio360'); return false;">
+            <span>Bộ ảnh 360° Studio</span>
+          </a>
+        </li>
+        <li class="admin-nav-item" data-tab="accessories">
+          <a href="#" onclick="switchAdminTab('accessories'); return false;">
+            <span>Quản trị phụ kiện</span>
+          </a>
+        </li>
+        <li class="admin-nav-item" data-tab="bookings">
+          <a href="#" onclick="switchAdminTab('bookings'); return false;">
+            <span>Lịch hẹn lái thử</span>
+          </a>
+        </li>
+        <li class="admin-nav-item" data-tab="orders">
+          <a href="#" onclick="switchAdminTab('orders'); return false;">
+            <span>Đơn hàng &amp; Hóa đơn</span>
+          </a>
+        </li>
+        <li class="admin-nav-item" data-tab="reviews">
+          <a href="#" onclick="switchAdminTab('reviews'); return false;">
+            <span>Kiểm duyệt Đánh giá</span>
+          </a>
+        </li>
+        <li class="admin-nav-item" data-tab="analytics">
+          <a href="#" onclick="switchAdminTab('analytics'); return false;">
+            <span>Analytics &amp; Dự báo AI</span>
+          </a>
+        </li>
+        <li class="admin-nav-item">
+          <a href="index.html" target="_blank">
+            <span>Xem trang bán hàng</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="admin-sidebar-footer">
+        <div>
+          <div style="font-size: 0.88rem; font-weight: 700;" id="adminUserName">Admin</div>
+          <div style="font-size: 0.75rem; color: #9CA3AF;" id="adminUserRole">Quản trị viên</div>
+        </div>
+        <button class="btn btn--text" onclick="window.api.logout()" style="color: var(--color-crimson); font-size: 0.82rem; font-weight: 700;" title="Đăng xuất">
+          Thoát
+        </button>
+      </div>
+    </aside>
+
+    <!-- Admin Main Body -->
+    <main class="admin-main">
+      <!-- Topbar -->
+      <div class="admin-topbar">
+        <h1 class="admin-page-title" id="adminPageTitle">Quản lý Kho Xe &amp; Danh mục Sản phẩm</h1>
+        <div style="display: flex; gap: 12px;">
+          <button class="btn btn--primary btn--sm" onclick="openAddCarModal()">
+            + Thêm xe mới
+          </button>
+          <button class="btn btn--outline btn--sm" onclick="openAddAccModal()">
+            + Thêm phụ kiện
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Content Container -->
+      <div class="admin-content">
+        <!-- KPI Summary Cards -->
+        <div class="admin-kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-icon" style="font-size: 0.82rem; font-weight: 900;">XE</div>
+            <div class="kpi-info">
+              <div class="kpi-value" id="kpiTotalCars">0</div>
+              <div class="kpi-label">Tổng số xe trong kho</div>
+            </div>
+          </div>
+
+          <div class="kpi-card kpi-card--emerald">
+            <div class="kpi-icon" style="font-size: 0.82rem; font-weight: 900;">EV</div>
+            <div class="kpi-info">
+              <div class="kpi-value" id="kpiEVCars">0</div>
+              <div class="kpi-label">Dòng xe thuần điện</div>
+            </div>
+          </div>
+
+          <div class="kpi-card kpi-card--amber">
+            <div class="kpi-icon" style="font-size: 0.82rem; font-weight: 900;">KHO</div>
+            <div class="kpi-info">
+              <div class="kpi-value" id="kpiLowStock">0</div>
+              <div class="kpi-label">Xe sắp hết hàng (≤ 2)</div>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-icon" style="font-size: 0.82rem; font-weight: 900;">PK</div>
+            <div class="kpi-info">
+              <div class="kpi-value" id="kpiTotalAcc">0</div>
+              <div class="kpi-label">Phụ kiện chính hãng</div>
+            </div>
+          </div>
+
+          <div class="kpi-card kpi-card--blue">
+            <div class="kpi-icon" style="font-size: 0.82rem; font-weight: 900;">LỊCH</div>
+            <div class="kpi-info">
+              <div class="kpi-value" id="kpiTotalBookings">0</div>
+              <div class="kpi-label">Lịch hẹn lái thử</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 1: CARS INVENTORY (F14) -->
+        <section id="adminCarsSection" class="admin-card">
+          <div class="admin-card-header">
+            <h2 style="font-size: 1.2rem; font-weight: 800; color: var(--color-navy);">
+              Danh Sách Xe Đang Kinh Doanh
+            </h2>
+            <button class="btn btn--tech btn--sm" onclick="openAddCarModal()">
+              + Thêm xe mới
+            </button>
+          </div>
+
+          <div style="overflow-x: auto;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Ảnh</th>
+                  <th>Tên xe</th>
+                  <th>Kiểu dáng</th>
+                  <th>Nhiên liệu</th>
+                  <th>Giá niêm yết</th>
+                  <th>Tồn kho (Inline)</th>
+                  <th>Trạng thái</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="adminCarsTableBody">
+                <!-- Rendered dynamically by admin.js -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- SECTION 2: 360 STUDIO SETS (F14) -->
+        <section id="adminStudioSection" class="admin-card" style="display: none;">
+          <div class="admin-card-header">
+            <h2 style="font-size: 1.2rem; font-weight: 800; color: var(--color-navy);">
+              Quản Trị Bộ Ảnh 360 Độ Ngoại Thất &amp; Panorama
+            </h2>
+          </div>
+          <p style="font-size: 0.92rem; color: var(--color-text-muted); margin-bottom: 20px;">
+            Hệ thống hỗ trợ quản lý bộ ảnh đa góc nhìn (0°, 45°, 90°, 135°, 180°, 225°, 270°, 315°) và ảnh toàn cảnh nội thất Panorama cho từng xe.
+          </p>
+          <div style="font-size: 0.95rem; color: var(--color-navy); font-weight: 700; margin-bottom: 12px;">
+            Nhấp vào biểu tượng 🔄 ở cột "Thao tác" trên bảng kho xe để cấu hình bộ ảnh 360 cho mẫu xe mong muốn.
+          </div>
+        </section>
+
+        <!-- SECTION 3: ACCESSORIES (F15) -->
+        <section id="adminAccessoriesSection" class="admin-card" style="display: none;">
+          <div class="admin-card-header">
+            <h2 style="font-size: 1.2rem; font-weight: 800; color: var(--color-navy);">
+              Danh Mục Phụ Kiện Ô Tô Chính Hãng
+            </h2>
+            <button class="btn btn--tech btn--sm" onclick="openAddAccModal()">
+              + Thêm phụ kiện
+            </button>
+          </div>
+
+          <div style="overflow-x: auto;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Ảnh</th>
+                  <th>Tên phụ kiện</th>
+                  <th>Danh mục</th>
+                  <th>Giá bán</th>
+                  <th>Số lượng</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="adminAccTableBody">
+                <!-- Rendered dynamically by admin.js -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- SECTION 4: TEST DRIVE BOOKINGS (FR06) -->
+        <section id="adminBookingsSection" class="admin-card" style="display: none;">
+          <div class="admin-card-header">
+            <div>
+              <h2 style="font-size: 1.2rem; font-weight: 800; color: var(--color-navy);">
+                Quản Lý Lịch Hẹn Lái Thử Online
+              </h2>
+              <p style="font-size: 0.85rem; color: var(--color-text-muted); margin-top: 4px;">
+                Theo dõi phê duyệt yêu cầu lái thử tại showroom hoặc giao xe tận nhà của khách hàng
+              </p>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button class="btn btn--outline btn--sm" onclick="loadAdminBookings()">
+                🔄 Làm mới
+              </button>
+            </div>
+          </div>
+
+          <!-- Status Filters -->
+          <div style="display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap;">
+            <button class="btn btn--sm btn--primary booking-filter-btn active" data-status="all" onclick="filterAdminBookings('all')">Tất cả</button>
+            <button class="btn btn--sm btn--outline booking-filter-btn" data-status="pending" onclick="filterAdminBookings('pending')">Chờ duyệt</button>
+            <button class="btn btn--sm btn--outline booking-filter-btn" data-status="confirmed" onclick="filterAdminBookings('confirmed')">Đã duyệt</button>
+            <button class="btn btn--sm btn--outline booking-filter-btn" data-status="completed" onclick="filterAdminBookings('completed')">Hoàn thành</button>
+            <button class="btn btn--sm btn--outline booking-filter-btn" data-status="cancelled" onclick="filterAdminBookings('cancelled')">Đã hủy</button>
+          </div>
+
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Mã hẹn</th>
+                  <th>Khách hàng</th>
+                  <th>Mẫu xe</th>
+                  <th>Ngày &amp; Giờ</th>
+                  <th>Địa điểm</th>
+                  <th>GPLX</th>
+                  <th>Trạng thái</th>
+                  <th style="text-align: right;">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="adminBookingsTableBody">
+                <!-- Rendered dynamically by admin.js -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             5. TAB: ORDERS & E-INVOICES MANAGEMENT (FR10)
+             =================================================================== -->
+        <section id="adminOrdersSection" class="admin-card" style="display: none;">
+          <div class="admin-card-header">
+            <div>
+              <h2 class="admin-card-title">📦 Quản Lý Đơn Hàng &amp; Hóa Đơn Điện Tử</h2>
+              <p class="admin-card-sub">Theo dõi vòng đời đơn đặt cọc, mua xe và xuất hóa đơn Thông tư 78/2021/TT-BTC</p>
+            </div>
+          </div>
+
+          <!-- Status Filter Buttons -->
+          <div style="display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap;">
+            <button class="btn btn--sm btn--primary order-filter-btn active" data-status="all" onclick="filterAdminOrders('all')">Tất cả</button>
+            <button class="btn btn--sm btn--outline order-filter-btn" data-status="pending" onclick="filterAdminOrders('pending')">Chờ xử lý</button>
+            <button class="btn btn--sm btn--outline order-filter-btn" data-status="confirmed" onclick="filterAdminOrders('confirmed')">Đã xác nhận</button>
+            <button class="btn btn--sm btn--outline order-filter-btn" data-status="processing" onclick="filterAdminOrders('processing')">Đang xử lý</button>
+            <button class="btn btn--sm btn--outline order-filter-btn" data-status="delivering" onclick="filterAdminOrders('delivering')">Đang giao</button>
+            <button class="btn btn--sm btn--outline order-filter-btn" data-status="completed" onclick="filterAdminOrders('completed')">Hoàn thành</button>
+            <button class="btn btn--sm btn--outline order-filter-btn" data-status="cancelled" onclick="filterAdminOrders('cancelled')">Đã hủy</button>
+          </div>
+
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Mã đơn</th>
+                  <th>Khách hàng</th>
+                  <th>Sản phẩm / Xe</th>
+                  <th>Tổng tiền (VNĐ)</th>
+                  <th>Phương thức</th>
+                  <th>Trạng thái</th>
+                  <th style="text-align: right;">Thao tác &amp; Hóa đơn</th>
+                </tr>
+              </thead>
+              <tbody id="adminOrdersTableBody">
+                <!-- Rendered dynamically by admin.js -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             6. TAB: REVIEWS MODERATION QUEUE (FR08)
+             =================================================================== -->
+        <section id="adminReviewsSection" class="admin-card" style="display: none;">
+          <div class="admin-card-header">
+            <div>
+              <h2 class="admin-card-title">⭐ Kiểm Duyệt Đánh Giá Khách Hàng</h2>
+              <p class="admin-card-sub">Xét duyệt nhận xét, xác thực người mua hàng và gửi phản hồi chính thức từ FastCar</p>
+            </div>
+          </div>
+
+          <!-- Status Filter Buttons -->
+          <div style="display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap;">
+            <button class="btn btn--sm btn--primary review-filter-btn active" data-status="all" onclick="filterAdminReviews('all')">Tất cả</button>
+            <button class="btn btn--sm btn--outline review-filter-btn" data-status="pending" onclick="filterAdminReviews('pending')">Chờ duyệt</button>
+            <button class="btn btn--sm btn--outline review-filter-btn" data-status="approved" onclick="filterAdminReviews('approved')">Đã duyệt</button>
+            <button class="btn btn--sm btn--outline review-filter-btn" data-status="rejected" onclick="filterAdminReviews('rejected')">Đã từ chối</button>
+          </div>
+
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th style="width: 60px;">ID</th>
+                  <th>Mẫu xe</th>
+                  <th>Khách hàng</th>
+                  <th>Đánh giá sao</th>
+                  <th>Tiêu đề &amp; Nhận xét</th>
+                  <th>Hình ảnh</th>
+                  <th>Trạng thái</th>
+                  <th style="text-align: right;">Kiểm duyệt &amp; Phản hồi</th>
+                </tr>
+              </thead>
+              <tbody id="adminReviewsTableBody">
+                <!-- Rendered dynamically by admin.js -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             7. TAB: ANALYTICS & AI DEMAND FORECASTING (FR11)
+             =================================================================== -->
+        <section id="adminAnalyticsSection" class="admin-card" style="display: none;">
+          <div class="admin-card-header">
+            <div>
+              <h2 class="admin-card-title">📊 Executive Analytics &amp; Dự Báo Nhu Cầu AI</h2>
+              <p class="admin-card-sub">Phân tích doanh thu, bảng xếp hạng xe bán chạy và mô hình dự báo AI theo vận tốc W30/W90</p>
+            </div>
+            <button class="btn btn--outline btn--sm" onclick="loadAdminAnalytics()">🔄 Cập nhật số liệu</button>
+          </div>
+
+          <!-- KPI Summary Cards Grid -->
+          <div class="analytics-kpi-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px;">
+            <div class="analytics-kpi-card" style="background: linear-gradient(135deg, #1E3A8A, #1B365D); color: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.08);">
+              <div style="font-size: 0.85rem; opacity: 0.85; text-transform: uppercase; letter-spacing: 0.5px;">Tổng Doanh Thu Đã Thu</div>
+              <div id="kpiTotalRevenue" style="font-size: 1.6rem; font-weight: 800; margin: 8px 0;">0 ₫</div>
+              <div style="font-size: 0.78rem; opacity: 0.8;">Doanh số thực từ các đơn hàng hoàn tất</div>
+            </div>
+            <div class="analytics-kpi-card" style="background: linear-gradient(135deg, #065F46, #059669); color: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.08);">
+              <div style="font-size: 0.85rem; opacity: 0.85; text-transform: uppercase; letter-spacing: 0.5px;">Đơn Hàng Thành Công</div>
+              <div id="kpiCompletedOrders" style="font-size: 1.6rem; font-weight: 800; margin: 8px 0;">0</div>
+              <div style="font-size: 0.78rem; opacity: 0.8;">Hợp đồng mua xe &amp; phụ kiện giao xong</div>
+            </div>
+            <div class="analytics-kpi-card" style="background: linear-gradient(135deg, #92400E, #D97706); color: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.08);">
+              <div style="font-size: 0.85rem; opacity: 0.85; text-transform: uppercase; letter-spacing: 0.5px;">Tỷ Lệ Chốt Xe Lái Thử</div>
+              <div id="kpiConversionRate" style="font-size: 1.6rem; font-weight: 800; margin: 8px 0;">28.5%</div>
+              <div style="font-size: 0.78rem; opacity: 0.8;">Từ khách trải nghiệm sang ký hợp đồng</div>
+            </div>
+            <div class="analytics-kpi-card" style="background: linear-gradient(135deg, #991B1B, #DC2626); color: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.08);">
+              <div style="font-size: 0.85rem; opacity: 0.85; text-transform: uppercase; letter-spacing: 0.5px;">Cảnh Báo Nhập Gấp</div>
+              <div id="kpiUrgentRestock" style="font-size: 1.6rem; font-weight: 800; margin: 8px 0;">0 mẫu xe</div>
+              <div style="font-size: 0.78rem; opacity: 0.8;">Tồn kho &lt; 30% nhu cầu dự báo 30 ngày</div>
+            </div>
+          </div>
+
+          <!-- Revenue Trend Chart (SVG) -->
+          <div style="background: #fff; border: 1px solid var(--color-border); border-radius: 12px; padding: 20px; margin-bottom: 24px;">
+            <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--color-navy); margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between;">
+              <span>📈 Xu Hướng Doanh Thu Bán Hàng (6 Tháng Gần Nhất)</span>
+              <span style="font-size: 0.8rem; font-weight: 500; color: var(--color-text-muted);">Đơn vị: Tỷ VNĐ</span>
+            </h3>
+            <div id="revenueChartBox" style="min-height: 220px; width: 100%;">
+              <!-- SVG Chart rendered by admin.js -->
+            </div>
+          </div>
+
+          <!-- Top Sellers Leaderboard & AI Demand Forecast Grid -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 24px;">
+            <!-- Left: Top Sellers -->
+            <div style="background: #fff; border: 1px solid var(--color-border); border-radius: 12px; padding: 20px;">
+              <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--color-navy); margin-bottom: 16px;">
+                🏆 Top 5 Mẫu Xe Bán Chạy Nhất
+              </h3>
+              <div class="table-responsive">
+                <table class="admin-table">
+                  <thead>
+                    <tr>
+                      <th style="width: 50px;">Hạng</th>
+                      <th>Mẫu xe</th>
+                      <th style="text-align: center;">Đã bán</th>
+                      <th style="text-align: right;">Doanh thu</th>
+                    </tr>
+                  </thead>
+                  <tbody id="topSellersTableBody">
+                    <!-- Rendered by admin.js -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Right: AI Demand Forecast -->
+            <div style="background: #fff; border: 1px solid var(--color-border); border-radius: 12px; padding: 20px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+                <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--color-navy);">
+                  🤖 AI Dự Báo Nhu Cầu &amp; Đề Xuất Nhập Kho
+                </h3>
+                <span class="badge badge--electric" style="font-size: 0.75rem;">AI Heuristic Engine</span>
+              </div>
+              <div id="demandForecastGrid" style="display: flex; flex-direction: column; gap: 12px; max-height: 480px; overflow-y: auto; padding-right: 4px;">
+                <!-- Forecast cards rendered by admin.js -->
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: ADD / EDIT CAR (F14)
+       ========================================================================= -->
+  <div class="modal-overlay" id="adminCarModal">
+    <div class="modal-dialog modal-dialog--lg">
+      <div class="modal-header">
+        <h3 class="modal-title" id="adminCarModalTitle">Thêm Xe Mới Vào Kho</h3>
+        <button class="modal-close-btn" onclick="closeAdminCarModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <form id="adminCarForm" onsubmit="handleSaveCarForm(event)">
+          <input type="hidden" id="adminCarId" />
+
+          <div class="admin-form-grid">
+            <div class="admin-form-group">
+              <label class="admin-form-label" for="adminCarName">Tên xe (*)</label>
+              <input type="text" id="adminCarName" class="admin-form-input" placeholder="Ví dụ: VinFast VF 8 Plus 2026" required />
+            </div>
+
+            <div class="admin-form-group">
+              <label class="admin-form-label" for="adminCarBrand">Hãng sản xuất (*)</label>
+              <input type="text" id="adminCarBrand" class="admin-form-input" placeholder="Ví dụ: VinFast hoặc Mercedes-Benz" required />
+            </div>
+
+            <div class="admin-form-group">
+              <label class="admin-form-label" for="adminCarModel">Model / Dòng xe</label>
+              <input type="text" id="adminCarModel" class="admin-form-input" placeholder="Ví dụ: VF 8 hoặc EQE SUV" />
+            </div>
+
+            <div class="admin-form-group">
+              <label class="admin-form-label" for="adminCarBody">Kiểu dáng</label>
+              <select id="adminCarBody" class="admin-form-select">
+                <option value="SUV">SUV</option>
+                <option value="Sedan">Sedan</option>
+                <option value="Coupe">Coupe</option>
+                <option value="MPV">MPV</option>
+                <option value="Hatchback">Hatchback</option>
+              </select>
+            </div>
+
+            <div class="admin-form-group">
+              <label class="admin-form-label" for="adminCarFuel">Loại nhiên liệu</label>
+              <select id="adminCarFuel" class="admin-form-select">
+                <option value="Điện">Điện</option>
+                <option value="Hybrid">Hybrid</option>
+                <option value="Xăng Hybrid">Xăng Hybrid</option>
+                <option value="Plug-in Hybrid">Plug-in Hybrid</option>
+                <option value="Xăng">Xăng</option>
+                <option value="Dầu">Dầu</option>
+              </select>
+            </div>
+
+            <div class="admin-form-group">
+              <label class="admin-form-label" for="adminCarYear">Năm sản xuất</label>
+              <input type="number" id="adminCarYear" class="admin-form-input" value="2026" required />
+            </div>
+
+            <div class="admin-form-group">
+              <label class="admin-form-label" for="adminCarPrice">Giá niêm yết (VNĐ) (*)</label>
+              <input type="number" id="adminCarPrice" class="admin-form-input" placeholder="Ví dụ: 1250000000" required />
+            </div>
+
+            <div class="admin-form-group">
+              <label class="admin-form-label" for="adminCarStock">Số lượng tồn kho</label>
+              <input type="number" id="adminCarStock" class="admin-form-input" value="5" min="0" required />
+            </div>
+
+            <div class="admin-form-group">
+              <label class="admin-form-label" for="adminCarCondition">Tình trạng</label>
+              <select id="adminCarCondition" class="admin-form-select">
+                <option value="new">Xe mới 100%</option>
+                <option value="used">Đã qua sử dụng</option>
+              </select>
+            </div>
+
+            <div class="admin-form-group">
+              <label class="admin-form-label" for="adminCarBadge">Huy hiệu khuyến mãi</label>
+              <input type="text" id="adminCarBadge" class="admin-form-input" placeholder="Ví dụ: Bán chạy hoặc Ưu đãi đặc quyền" />
+            </div>
+
+            <div class="admin-form-group col-span-2">
+              <label class="admin-form-label" for="adminCarThumb">Ảnh đại diện (Thumbnail URL)</label>
+              <input type="text" id="adminCarThumb" class="admin-form-input" placeholder="https://... hoặc assets/placeholder-car.svg" />
+            </div>
+
+            <div class="admin-form-group col-span-2">
+              <label class="admin-form-label" for="adminCarVideo">URL Video Review (YouTube)</label>
+              <input type="text" id="adminCarVideo" class="admin-form-input" placeholder="https://www.youtube.com/watch?v=..." />
+            </div>
+
+            <div class="admin-form-group col-span-2">
+              <label class="admin-form-label" for="adminCarDesc">Mô tả tóm tắt</label>
+              <textarea id="adminCarDesc" class="admin-form-textarea" rows="3" placeholder="Giới thiệu về mẫu xe..."></textarea>
+            </div>
+          </div>
+
+          <div style="margin-top: 24px; display: flex; justify-content: flex-end; gap: 12px;">
+            <button type="button" class="btn btn--outline" onclick="closeAdminCarModal()">Hủy</button>
+            <button type="submit" class="btn btn--primary">Lưu thông tin xe</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: 360 VIEWS MANAGER (F14)
+       ========================================================================= -->
+  <div class="modal-overlay" id="admin360Modal">
+    <div class="modal-dialog modal-dialog--lg">
+      <div class="modal-header">
+        <h3 class="modal-title" id="admin360ModalTitle">Quản trị bộ ảnh 360°</h3>
+        <button class="modal-close-btn" onclick="closeAdmin360Modal()">×</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.9rem; color: var(--color-text-muted); margin-bottom: 18px;">
+          Nhập đường dẫn URL ảnh cho 8 góc xoay ngoại thất (chu kỳ 45°):
+        </p>
+        <div id="admin360FramesList">
+          <!-- Rendered dynamically by admin.js -->
+        </div>
+
+        <div style="margin-top: 24px; display: flex; justify-content: flex-end; gap: 12px;">
+          <button type="button" class="btn btn--outline" onclick="closeAdmin360Modal()">Đóng</button>
+          <button type="button" class="btn btn--tech" onclick="handleSave360Views()">Lưu bộ ảnh 360°</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: ADD ACCESSORY (F15)
+       ========================================================================= -->
+  <div class="modal-overlay" id="adminAccModal">
+    <div class="modal-dialog" style="max-width: 540px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Thêm Phụ Kiện Ô Tô Mới</h3>
+        <button class="modal-close-btn" onclick="closeAdminAccModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <form id="adminAccForm" onsubmit="handleSaveAccessoryForm(event)">
+          <div style="margin-bottom: 14px;">
+            <label class="admin-form-label" for="adminAccName">Tên phụ kiện (*)</label>
+            <input type="text" id="adminAccName" class="admin-form-input" placeholder="Ví dụ: Trạm sạc Wallbox 22kW" required />
+          </div>
+
+          <div style="margin-bottom: 14px;">
+            <label class="admin-form-label" for="adminAccCategory">Phân loại (*)</label>
+            <select id="adminAccCategory" class="admin-form-select">
+              <option value="Điện tử">Điện tử</option>
+              <option value="Sạc điện">Sạc điện</option>
+              <option value="Nội thất">Nội thất</option>
+              <option value="Ngoại thất">Ngoại thất</option>
+              <option value="Bảo dưỡng">Bảo dưỡng</option>
+            </select>
+          </div>
+
+          <div style="margin-bottom: 14px;">
+            <label class="admin-form-label" for="adminAccPrice">Giá bán (VNĐ) (*)</label>
+            <input type="number" id="adminAccPrice" class="admin-form-input" placeholder="Ví dụ: 18500000" required />
+          </div>
+
+          <div style="margin-bottom: 14px;">
+            <label class="admin-form-label" for="adminAccStock">Số lượng tồn kho</label>
+            <input type="number" id="adminAccStock" class="admin-form-input" value="20" min="0" required />
+          </div>
+
+          <div style="margin-bottom: 14px;">
+            <label class="admin-form-label" for="adminAccImg">URL Hình ảnh</label>
+            <input type="text" id="adminAccImg" class="admin-form-input" placeholder="https://..." />
+          </div>
+
+          <div style="margin-bottom: 20px;">
+            <label class="admin-form-label" for="adminAccDesc">Mô tả công dụng</label>
+            <textarea id="adminAccDesc" class="admin-form-textarea" rows="2" placeholder="Công dụng và tính năng..."></textarea>
+          </div>
+
+          <div style="display: flex; justify-content: flex-end; gap: 12px;">
+            <button type="button" class="btn btn--outline" onclick="closeAdminAccModal()">Hủy</button>
+            <button type="submit" class="btn btn--primary">Thêm phụ kiện</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: VIEW QR CODE -->
+  <div class="modal-overlay" id="adminQrModal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" id="adminQrModalTitle">Mã QR Lịch Hẹn</h3>
+        <button class="modal-close-btn" onclick="closeAdminQrModal()">×</button>
+      </div>
+      <div class="modal-body" style="text-align: center; padding: 24px;">
+        <div id="adminQrModalContent" style="display: flex; justify-content: center; margin-bottom: 16px;"></div>
+        <p style="font-size: 0.88rem; color: var(--color-text-muted);" id="adminQrModalSub"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: VIEW LICENSE -->
+  <div class="modal-overlay" id="adminLicenseModal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" id="adminLicenseModalTitle">Giấy Phép Lái Xe (GPLX)</h3>
+        <button class="modal-close-btn" onclick="closeAdminLicenseModal()">×</button>
+      </div>
+      <div class="modal-body" style="text-align: center; padding: 20px;">
+        <div id="adminLicenseModalContent"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ORDER DETAILS & E-INVOICE BREAKDOWN (FR10) -->
+  <div class="modal-overlay" id="adminOrderDetailModal" style="display: none;">
+    <div class="modal-dialog modal-dialog--lg" style="max-width: 780px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="adminOrderDetailTitle">Chi Tiết Đơn Hàng &amp; Hóa Đơn Điện Tử</h3>
+        <button class="modal-close-btn" onclick="closeAdminOrderDetailModal()">×</button>
+      </div>
+      <div class="modal-body" id="adminOrderDetailBody">
+        <!-- Rendered dynamically by admin.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADMIN REVIEW REPLY (FR08) -->
+  <div class="modal-overlay" id="adminReviewReplyModal" style="display: none;">
+    <div class="modal-dialog" style="max-width: 500px;">
+      <div class="modal-header">
+        <h3 class="modal-title">💬 Phản Hồi Chính Thức Đánh Giá</h3>
+        <button class="modal-close-btn" onclick="closeAdminReviewReplyModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <div id="adminReviewReplyContext" style="background: #F8FAFC; padding: 14px; border-radius: 8px; margin-bottom: 16px; font-size: 0.9rem; border-left: 3px solid var(--color-blue);">
+          <!-- Review text context -->
+        </div>
+
+        <form id="adminReviewReplyForm" onsubmit="submitAdminReviewReply(event)">
+          <input type="hidden" id="adminReplyReviewId" value="" />
+          <div style="margin-bottom: 16px;">
+            <label class="admin-form-label" for="adminReplyText">Nội dung phản hồi từ FastCar Ban Quản Trị <span style="color: var(--color-crimson);">*</span></label>
+            <textarea id="adminReplyText" class="admin-form-textarea" rows="4" placeholder="Nhập lời cảm ơn hoặc giải đáp thắc mắc của khách hàng..." required></textarea>
+          </div>
+          <div style="display: flex; justify-content: flex-end; gap: 10px;">
+            <button type="button" class="btn btn--outline" onclick="closeAdminReviewReplyModal()">Hủy</button>
+            <button type="submit" id="submitReplyBtn" class="btn btn--primary">Gửi phản hồi</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/api.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

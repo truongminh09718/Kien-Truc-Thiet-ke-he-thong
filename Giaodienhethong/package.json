@@ -1,0 +1,13 @@
+{
+  "name": "mucardi-giaodienhethong",
+  "version": "1.0.0",
+  "description": "Mucardi Frontend UI (Giaodienhethong) — Launches Fullstack Node.js Server",
+  "main": "../backend/server.js",
+  "scripts": {
+    "start": "node ../backend/server.js",
+    "dev": "node --watch ../backend/server.js",
+    "seed": "node ../backend/src/seed/seedData.js",
+    "test": "npm --prefix ../backend test"
+  },
+  "private": true
+}

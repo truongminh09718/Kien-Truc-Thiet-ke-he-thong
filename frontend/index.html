@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mucardi — Website Bán Xe Ô Tô</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/luxury-theme.css" />
+  <link rel="stylesheet" href="css/components.css" />
+</head>
+<body>
+
+  <!-- =========================================================================
+       1. SITE HEADER & MEGA MENU (F02)
+       ========================================================================= -->
+  <header class="site-header" id="siteHeader">
+    <div class="container nav-wrapper">
+      <!-- Brand Logo -->
+      <a href="index.html" class="brand-logo-link" title="Mucardi - Website Bán Xe Ô Tô">
+        <img src="assets/logo-fastcar.svg" alt="Mucardi" class="brand-logo-img" style="height: 40px;" />
+      </a>
+
+      <!-- Desktop Navigation Menu -->
+      <nav aria-label="Menu chính">
+        <ul class="nav-menu">
+          <!-- Mega Menu Dropdown -->
+          <li class="nav-item" id="navExploreItem">
+            <a href="#inventory" class="nav-link" onclick="toggleMegaMenuClick(event)">
+              <span>Khám phá</span>
+              <span class="chevron">▾</span>
+            </a>
+            
+            <div class="mega-menu" id="mainMegaMenu">
+              <div class="mega-grid">
+                <!-- Col 1: Brands -->
+                <div>
+                  <div class="mega-col-title">Thương hiệu xe</div>
+                  <ul class="mega-list" id="megaBrandList">
+                    <!-- Populated dynamically by cars.js -->
+                  </ul>
+                </div>
+
+                <!-- Col 2: Body Types -->
+                <div>
+                  <div class="mega-col-title">Kiểu dáng thân xe</div>
+                  <ul class="mega-list">
+                    <li><a href="#inventory" class="mega-link" onclick="applyBodyFilter('SUV')">SUV Gầm cao</a></li>
+                    <li><a href="#inventory" class="mega-link" onclick="applyBodyFilter('Sedan')">Sedan Sang trọng</a></li>
+                    <li><a href="#inventory" class="mega-link" onclick="applyBodyFilter('Coupe')">Coupe Thể thao</a></li>
+                    <li><a href="#inventory" class="mega-link" onclick="applyBodyFilter('MPV')">MPV Gia đình</a></li>
+                  </ul>
+                </div>
+
+                <!-- Col 3: Services & Tech -->
+                <div>
+                  <div class="mega-col-title">Công nghệ &amp; Dịch vụ</div>
+                  <ul class="mega-list">
+                    <li><a href="#" class="mega-link" onclick="openCarDetailModal(1); return false;">Trải nghiệm 360°</a></li>
+                    <li><a href="#compareSection" class="mega-link">So sánh đối đầu</a></li>
+                    <li><a href="#finance" class="mega-link">Dự toán trả góp</a></li>
+                    <li><a href="#showrooms" class="mega-link">Hệ thống Showroom</a></li>
+                    <li><a href="#" class="mega-link" onclick="window.openBookingModal(); return false;">Đặt lịch lái thử</a></li>
+                  </ul>
+                </div>
+
+                <!-- Col 4: Featured Flagship -->
+                <div>
+                  <div class="mega-featured-card">
+                    <div>
+                      <span class="mega-featured-badge">FLAGSHIP 2026</span>
+                      <div class="mega-featured-title">VinFast VF 8 Plus</div>
+                      <div class="mega-featured-price">1.250.000.000 ₫</div>
+                      <img src="https://images.unsplash.com/photo-1542282088-72c9c27ed0cd?w=400" alt="VF 8" class="mega-featured-img" onerror="this.src='assets/placeholder-car.svg'" />
+                    </div>
+                    <button class="btn btn--tech btn--sm" onclick="openCarDetailModal(1)">Chi tiết &amp; 360°</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </li>
+
+          <li class="nav-item"><a href="#inventory" class="nav-link">Danh mục</a></li>
+          <li class="nav-item"><a href="#compareSection" class="nav-link">So sánh</a></li>
+          <li class="nav-item"><a href="#finance" class="nav-link">Trả góp</a></li>
+          <li class="nav-item"><a href="#showrooms" class="nav-link">Showroom</a></li>
+        </ul>
+      </nav>
+
+      <!-- Nav Actions (Auth / User State) -->
+      <div class="nav-actions">
+        <div id="headerAuthActions">
+          <!-- Populated dynamically by auth.js -->
+        </div>
+
+        <!-- Mobile Drawer Hamburger -->
+        <button class="btn-mobile-menu" id="btnMobileMenu" onclick="toggleMobileDrawer()" aria-label="Mở menu di động">
+          ☰
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Off-Canvas Drawer -->
+  <div class="mobile-drawer-backdrop" id="drawerBackdrop" onclick="toggleMobileDrawer()"></div>
+  <aside class="mobile-drawer" id="mobileDrawer">
+    <div class="drawer-header">
+      <img src="assets/logo-fastcar.svg" alt="Mucardi" style="height: 36px;" />
+      <button class="modal-close-btn" onclick="toggleMobileDrawer()">×</button>
+    </div>
+    <div class="drawer-body">
+      <ul class="drawer-nav-list">
+        <li><a href="#inventory" class="drawer-nav-link" onclick="toggleMobileDrawer()">Danh mục xe</a></li>
+        <li><a href="#compareSection" class="drawer-nav-link" onclick="toggleMobileDrawer()">So sánh 2 xe</a></li>
+        <li><a href="#" class="drawer-nav-link" onclick="toggleMobileDrawer(); openCarDetailModal(1); return false;">Chi tiết &amp; 360°</a></li>
+        <li><a href="#finance" class="drawer-nav-link" onclick="toggleMobileDrawer()">Dự toán trả góp</a></li>
+        <li><a href="#showrooms" class="drawer-nav-link" onclick="toggleMobileDrawer()">Hệ thống Showroom</a></li>
+        <li style="margin-top: 20px; border-top: var(--border-subtle); padding-top: 16px;">
+          <a href="tel:0912345678" class="btn btn--tech" style="width: 100%; text-align: center;">
+            Hotline 0912.345.678
+          </a>
+        </li>
+      </ul>
+    </div>
+  </aside>
+
+  <!-- =========================================================================
+       2. HERO SECTION
+       ========================================================================= -->
+  <section class="hero-section">
+    <div class="container hero-grid">
+      <div>
+        <div class="hero-badge">
+          MUCARDI — NỀN TẢNG THƯƠNG MẠI ĐIỆN TỬ Ô TÔ (FASTCAR VIỆT NAM)
+        </div>
+        <h1 class="hero-title">
+          Showroom Ô Tô Số Hóa <br />
+          <span class="text-gradient">Mucardi Luxury 360°</span>
+        </h1>
+        <p class="hero-description">
+          Khám phá bộ sưu tập xe ô tô mới và xe đã qua sử dụng kiểm định chính hãng. Bấm vào bất kỳ mẫu xe nào để nắm kéo xoay 360° nguyên khối, đối đầu so sánh 2 xe trực quan và đặt lịch lái thử trực tuyến.
+        </p>
+        <div class="hero-actions">
+          <a href="#inventory" class="btn btn--tech btn--lg">Khám phá kho xe</a>
+          <a href="#compareSection" class="btn btn--outline-white btn--lg">So sánh 2 xe</a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-item">
+            <div class="stat-num">100%</div>
+            <div class="stat-label">Kiểm định 176 hạng mục</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">360°</div>
+            <div class="stat-label">Nắm kéo xoay trong Chi tiết xe</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">24/7</div>
+            <div class="stat-label">Trợ lý AI &amp; Đặt lịch Online</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <img
+          src="https://images.unsplash.com/photo-1542282088-72c9c27ed0cd?w=800"
+          alt="Mucardi Hero Vehicle"
+          class="hero-car-img"
+          style="cursor: pointer;"
+          onclick="openCarDetailModal(1)"
+          title="Bấm để mở Chi tiết xe &amp; Bàn xoay 360°"
+          onerror="this.src='assets/placeholder-car.svg'"
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       3. PRODUCT CATALOG & MULTI-FILTERING (F09, FR03)
+       ========================================================================= -->
+  <section class="section" id="inventory">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">DANH MỤC XE ĐA TẦNG (9 XE / TRANG)</span>
+        <h2 class="section-title">Kho Xe Ô Tô Mucardi Chính Hãng</h2>
+        <p class="section-subtitle">
+          Tìm kiếm mẫu xe ưng ý với bộ lọc thông minh phân cấp đa tầng. Bấm vào <strong>"Chi tiết &amp; 360°"</strong> trên từng xe để xem tổng quan, thông số kỹ thuật và nắm kéo xoay 360 độ.
+        </p>
+      </div>
+
+      <!-- Multi-Filter Bar -->
+      <div class="catalog-filter-bar">
+        <div class="filter-grid">
+          <!-- Brand -->
+          <div class="filter-group">
+            <label class="filter-label" for="brandFilter">Hãng sản xuất</label>
+            <select class="filter-select" id="brandFilter">
+              <option value="">Tất cả hãng xe</option>
+            </select>
+          </div>
+
+          <!-- Body Type -->
+          <div class="filter-group">
+            <label class="filter-label" for="bodyFilter">Kiểu dáng</label>
+            <select class="filter-select" id="bodyFilter">
+              <option value="">Tất cả kiểu dáng</option>
+              <option value="SUV">SUV Gầm cao</option>
+              <option value="Sedan">Sedan</option>
+              <option value="Coupe">Coupe Thể thao</option>
+              <option value="MPV">MPV Gia đình</option>
+            </select>
+          </div>
+
+          <!-- Fuel Type -->
+          <div class="filter-group">
+            <label class="filter-label" for="fuelFilter">Nhiên liệu</label>
+            <select class="filter-select" id="fuelFilter">
+              <option value="">Tất cả nhiên liệu</option>
+              <option value="Điện">Thuần điện (EV)</option>
+              <option value="Hybrid">Hybrid</option>
+              <option value="Xăng">Động cơ Xăng</option>
+            </select>
+          </div>
+
+          <!-- Condition -->
+          <div class="filter-group">
+            <label class="filter-label" for="conditionFilter">Tình trạng</label>
+            <select class="filter-select" id="conditionFilter">
+              <option value="">Tất cả tình trạng</option>
+              <option value="new">Xe mới 100%</option>
+              <option value="used">Đã qua sử dụng (Lướt)</option>
+            </select>
+          </div>
+
+          <!-- Price Range -->
+          <div class="filter-group">
+            <label class="filter-label" for="priceFilter">Khoảng giá</label>
+            <select class="filter-select" id="priceFilter">
+              <option value="">Mọi mức giá</option>
+              <option value="under_1b">Dưới 1 tỷ VNĐ</option>
+              <option value="1b_2b">Từ 1 - 2 tỷ VNĐ</option>
+              <option value="2b_4b">Từ 2 - 4 tỷ VNĐ</option>
+              <option value="over_4b">Trên 4 tỷ VNĐ</option>
+            </select>
+          </div>
+
+          <!-- Actions -->
+          <div class="filter-actions">
+            <button class="btn btn--outline" style="width: 100%;" onclick="resetCatalogFilters()">
+              Đặt lại
+            </button>
+          </div>
+
+          <!-- Debounced Search Input -->
+          <div class="search-input-wrapper">
+            <span class="search-icon" style="font-size: 0.8rem; font-weight: 800; color: var(--color-navy); left: 14px; white-space: nowrap;">Tìm kiếm</span>
+            <input
+              type="text"
+              id="queryFilter"
+              placeholder="Nhập tên xe, hãng xe, kiểu dáng hoặc nhiên liệu (ví dụ: VF 8, BMW 735i, Camry)..."
+              autocomplete="off"
+              style="padding-left: 92px; padding-right: 16px;"
+            />
+            <!-- Live Autocomplete Suggestions Menu -->
+            <div class="autocomplete-dropdown" id="searchAutocompleteMenu" style="display: none;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Catalog Status & Sorting -->
+      <div class="catalog-status-bar">
+        <div class="results-count" id="catalogStatusText">
+          Đang tải danh mục xe...
+        </div>
+        <div class="sort-wrapper">
+          <label for="sortSelect" style="font-weight: 600; font-size: 0.9rem;">Sắp xếp theo:</label>
+          <select class="filter-select" id="sortSelect" style="width: auto;">
+            <option value="featured">Nổi bật nhất</option>
+            <option value="price-asc">Giá: Thấp đến Cao</option>
+            <option value="price-desc">Giá: Cao đến Thấp</option>
+            <option value="year-desc">Đời xe mới nhất</option>
+            <option value="rating-desc">Đánh giá cao nhất</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Cars Grid -->
+      <div class="cars-grid" id="carsGrid">
+        <!-- Rendered dynamically by cars.js -->
+      </div>
+
+      <!-- Pagination -->
+      <div class="pagination" id="catalogPagination"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       4. HEAD-TO-HEAD 2-CAR COMPARISON SECTION ON PAGE (FR05, F13)
+       ========================================================================= -->
+  <section class="section" id="compareSection" style="background: linear-gradient(180deg, #F1F5F9 0%, #FFFFFF 100%); border-top: 1px solid #E2E8F0; border-bottom: 1px solid #E2E8F0;">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">ĐỐI ĐẦU TRỰC TUYẾN (FR05)</span>
+        <h2 class="section-title">So Sánh Đối Đầu 2 Mẫu Xe</h2>
+        <p class="section-subtitle">
+          Lựa chọn bất kỳ 2 mẫu xe trong kho Mucardi để đối đầu song song về Giá niêm yết, Động cơ, Trang bị an toàn, Tiện nghi và Chi phí vận hành.
+        </p>
+      </div>
+
+      <!-- Car Selector Bar -->
+      <div style="background: #FFFFFF; padding: 22px; border-radius: 14px; box-shadow: var(--shadow-card); border: 1px solid #CBD5E1; margin-bottom: 24px;">
+        <div style="display: grid; grid-template-columns: 1fr auto 1fr auto; gap: 16px; align-items: end;">
+          <div>
+            <label class="filter-label" for="compareSelectCar1" style="color: #1E40AF;">MẪU XE ĐỐI ĐẦU THỨ 1:</label>
+            <select id="compareSelectCar1" class="filter-select" onchange="window.handleInlineCompareChange()" style="font-weight: 700;"></select>
+          </div>
+          <div style="padding-bottom: 6px; font-weight: 900; color: var(--color-navy); font-size: 1rem;">VS</div>
+          <div>
+            <label class="filter-label" for="compareSelectCar2" style="color: #059669;">MẪU XE ĐỐI ĐẦU THỨ 2:</label>
+            <select id="compareSelectCar2" class="filter-select" onchange="window.handleInlineCompareChange()" style="font-weight: 700;"></select>
+          </div>
+          <div>
+            <button type="button" class="btn btn--primary" onclick="window.handleInlineCompareChange()" style="white-space: nowrap;">
+              Phân tích Đối đầu
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inline Comparison Result Table -->
+      <div id="inlineCompareResultContainer" style="background: #FFFFFF; padding: 24px; border-radius: 14px; box-shadow: var(--shadow-card); border: var(--border-subtle);">
+        <!-- Populated automatically by compare.js -->
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       5. LOAN AMORTIZATION CALCULATOR (F12)
+       ========================================================================= -->
+  <section class="section section--alt" id="finance">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">TÀI CHÍNH &amp; TRẢ GÓP</span>
+        <h2 class="section-title">Bảng Dự Toán Vay Mua Xe Trả Góp</h2>
+        <p class="section-subtitle">
+          Chọn mẫu xe bạn quan tâm để hệ thống tự động lấy giá niêm yết và tính toán chi tiết số tiền trả góp hàng tháng theo phương pháp dư nợ giảm dần.
+        </p>
+      </div>
+
+      <div class="loan-card">
+        <div class="loan-grid">
+          <!-- Inputs Column -->
+          <div>
+            <h3 style="font-weight: 800; color: var(--color-navy); margin-bottom: 16px;">
+              1. Chọn mẫu xe &amp; Thông số khoản vay
+            </h3>
+
+            <!-- Step 1: Select Car Model -->
+            <div style="margin-bottom: 18px;">
+              <label class="filter-label" for="loanCarSelect">Mẫu xe cần tính trả góp *</label>
+              <select id="loanCarSelect" class="filter-select" onchange="window.handleLoanCarSelectChange(this.value)" style="font-weight: 700;">
+                <option value="">-- Chọn mẫu xe cần dự toán trả góp --</option>
+              </select>
+              <div id="loanSelectedCarInfo" style="display: none; align-items: center; gap: 12px; margin-top: 12px; padding: 12px; background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 8px;"></div>
+            </div>
+
+            <!-- Price Slider -->
+            <div class="loan-input-row">
+              <div class="loan-input-header">
+                <span>Giá trị xe dự toán</span>
+                <span class="loan-input-val" id="loanPriceVal">Chưa chọn mẫu xe</span>
+              </div>
+              <input
+                type="range"
+                class="loan-slider"
+                id="loanPriceSlider"
+                min="500000000"
+                max="10000000000"
+                step="50000000"
+                value="1250000000"
+              />
+            </div>
+
+            <!-- Down payment slider -->
+            <div class="loan-input-row">
+              <div class="loan-input-header">
+                <span>Tỷ lệ trả trước</span>
+                <span class="loan-input-val" id="loanDownVal">30% (0 ₫)</span>
+              </div>
+              <input
+                type="range"
+                class="loan-slider"
+                id="loanDownSlider"
+                min="10"
+                max="80"
+                step="5"
+                value="30"
+              />
+            </div>
+
+            <!-- Term slider -->
+            <div class="loan-input-row">
+              <div class="loan-input-header">
+                <span>Thời hạn vay vốn</span>
+                <span class="loan-input-val" id="loanTermVal">5 năm (60 tháng)</span>
+              </div>
+              <input
+                type="range"
+                class="loan-slider"
+                id="loanTermSlider"
+                min="1"
+                max="8"
+                step="1"
+                value="5"
+              />
+            </div>
+
+            <!-- Bank Rate Tabs -->
+            <div style="margin-top: 24px;">
+              <label style="font-weight: 700; font-size: 0.88rem; color: var(--color-navy); display: block; margin-bottom: 8px;">
+                Ngân hàng đối tác liên kết:
+              </label>
+              <div class="bank-tabs">
+                <button class="bank-tab-btn" data-bank="VPBank" onclick="selectBankPreset('VPBank', 6.5)">VPBank (6.5%)</button>
+                <button class="bank-tab-btn active" data-bank="TPBank" onclick="selectBankPreset('TPBank', 6.9)">TPBank (6.9%)</button>
+                <button class="bank-tab-btn" data-bank="Techcombank" onclick="selectBankPreset('Techcombank', 7.2)">Techcombank (7.2%)</button>
+                <button class="bank-tab-btn" data-bank="VIB" onclick="selectBankPreset('VIB', 7.5)">VIB (7.5%)</button>
+              </div>
+              <div style="font-size: 0.82rem; color: var(--color-text-muted);">
+                Lãi suất áp dụng: <strong id="loanRateDisplay" style="color: var(--color-electric-blue);">6.9% / năm</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Results Column -->
+          <div class="loan-result-box">
+            <div>
+              <span style="font-size: 0.85rem; font-weight: 700; color: #93C5FD; text-transform: uppercase;">
+                ƯỚC TÍNH THANH TOÁN HÀNG THÁNG
+              </span>
+              <div id="loanResultCarTitle" style="font-size: 0.86rem; color: #E2E8F0; margin-top: 4px;">
+                Hãy chọn một mẫu xe ở bên trái để hệ thống tính toán.
+              </div>
+              <div class="loan-monthly-highlight" id="loanMonthlyResult">
+                Vui lòng chọn mẫu xe trước
+              </div>
+
+              <div class="loan-summary-line">
+                <span>Số tiền trả trước:</span>
+                <strong id="loanDownResult">0 ₫</strong>
+              </div>
+              <div class="loan-summary-line">
+                <span>Số tiền gốc cần vay:</span>
+                <strong id="loanPrincipalResult">0 ₫</strong>
+              </div>
+              <div class="loan-summary-line">
+                <span>Tổng tiền lãi trong kỳ:</span>
+                <strong id="loanInterestResult">0 ₫</strong>
+              </div>
+              <div class="loan-summary-line" style="border-bottom: none;">
+                <span>Tổng chi phí sở hữu:</span>
+                <strong id="loanTotalOutlayResult" style="color: #60A5FA;">0 ₫</strong>
+              </div>
+            </div>
+
+            <div style="margin-top: 24px;">
+              <button class="btn btn--outline-white btn--sm" id="btnToggleAmortization" onclick="toggleAmortizationTable()" style="width: 100%;">
+                Xem chi tiết lịch trả nợ từng tháng
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Collapsible Amortization Table -->
+        <div id="amortizationWrapper" style="display: none; margin-top: 24px;">
+          <h4 style="font-weight: 800; color: var(--color-navy); margin-bottom: 12px;">
+            Lịch Trình Thanh Toán Dư Nợ Giảm Dần
+          </h4>
+          <div class="amortization-table-wrapper">
+            <table class="compare-table" style="font-size: 0.88rem;">
+              <thead>
+                <tr>
+                  <th style="width: 15%; text-align: center;">Kỳ thanh toán</th>
+                  <th style="width: 22%; text-align: right;">Số tiền trả hàng tháng</th>
+                  <th style="width: 21%; text-align: right;">Tiền gốc</th>
+                  <th style="width: 21%; text-align: right;">Tiền lãi</th>
+                  <th style="width: 21%; text-align: right;">Dư nợ còn lại</th>
+                </tr>
+              </thead>
+              <tbody id="amortizationTableBody">
+                <!-- Rendered dynamically by loan.js -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       6. SHOWROOM LOCATIONS
+       ========================================================================= -->
+  <section class="section" id="showrooms">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">HỆ THỐNG PHÂN PHỐI TOÀN QUỐC</span>
+        <h2 class="section-title">Hệ Thống Showroom Mucardi</h2>
+        <p class="section-subtitle">
+          Trải nghiệm thực tế và lái thử các dòng xe hàng đầu tại các showroom Mucardi tiêu chuẩn 5 sao (Thuộc Công ty TNHH FastCar Việt Nam).
+        </p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px;">
+        <div style="background: var(--color-white); padding: 24px; border-radius: var(--radius-md); border: var(--border-subtle); box-shadow: var(--shadow-sm);">
+          <span class="badge badge--navy" style="margin-bottom: 10px;">TRỤ SỞ HÀ NỘI</span>
+          <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--color-navy); margin-bottom: 8px;">Showroom Mucardi Hà Nội</h3>
+          <p style="font-size: 0.92rem; color: var(--color-text-muted); margin-bottom: 12px;">Tầng 1, Mucardi Tower, Phạm Hùng, Q. Nam Từ Liêm, Hà Nội</p>
+          <div style="font-size: 0.88rem; font-weight: 600; color: var(--color-electric-blue);">Hotline: 024.3999.8888 • Giờ mở cửa: 08:00 - 20:00</div>
+        </div>
+
+        <div style="background: var(--color-white); padding: 24px; border-radius: var(--radius-md); border: var(--border-subtle); box-shadow: var(--shadow-sm);">
+          <span class="badge badge--navy" style="margin-bottom: 10px;">TP. HỒ CHÍ MINH</span>
+          <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--color-navy); margin-bottom: 8px;">Showroom Mucardi TP.HCM</h3>
+          <p style="font-size: 0.92rem; color: var(--color-text-muted); margin-bottom: 12px;">Số 180 Nguyễn Văn Trỗi, Phường 8, Q. Phú Nhuận, TP.HCM</p>
+          <div style="font-size: 0.88rem; font-weight: 600; color: var(--color-electric-blue);">Hotline: 028.3888.6666 • Giờ mở cửa: 08:00 - 20:00</div>
+        </div>
+
+        <div style="background: var(--color-white); padding: 24px; border-radius: var(--radius-md); border: var(--border-subtle); box-shadow: var(--shadow-sm);">
+          <span class="badge badge--navy" style="margin-bottom: 10px;">ĐÀ NẴNG</span>
+          <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--color-navy); margin-bottom: 8px;">Showroom Mucardi Đà Nẵng</h3>
+          <p style="font-size: 0.92rem; color: var(--color-text-muted); margin-bottom: 12px;">Số 368 Đường 2 Tháng 9, Phường Hòa Cường Bắc, Quận Hải Châu, Đà Nẵng</p>
+          <div style="font-size: 0.88rem; font-weight: 600; color: var(--color-electric-blue);">Hotline: 0236.3888.999 • Giờ mở cửa: 08:00 - 20:00</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       7. FOOTER
+       ========================================================================= -->
+  <footer style="background-color: var(--color-navy-dark); color: var(--color-silver-light); padding: 60px 0 24px; border-top: 1px solid rgba(255, 255, 255, 0.1);">
+    <div class="container" style="display: grid; grid-template-columns: 2fr 1fr 1fr 1.5fr; gap: 40px; margin-bottom: 40px;">
+      <div>
+        <img src="assets/logo-fastcar.svg" alt="Mucardi" style="height: 44px; filter: brightness(1.3); margin-bottom: 16px;" />
+        <p style="font-size: 0.92rem; line-height: 1.6; color: #9CA3AF; max-width: 380px;">
+          <strong>MUCARDI</strong> — Hệ thống thương mại điện tử kinh doanh xe ô tô mới và xe đã qua sử dụng hàng đầu Việt Nam.<br />
+          Đơn vị chủ quản: <strong>Công ty TNHH FastCar Việt Nam</strong> (Đại diện: Giám đốc Kinh doanh Trương Hữu Minh).
+        </p>
+      </div>
+
+      <div>
+        <h4 style="font-size: 0.9rem; font-weight: 800; color: var(--color-white); text-transform: uppercase; margin-bottom: 16px;">Về Mucardi</h4>
+        <ul style="list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 0.9rem;">
+          <li><a href="#inventory">Danh mục xe (9 xe/trang)</a></li>
+          <li><a href="#compareSection">So sánh 2 xe đối đầu</a></li>
+          <li><a href="#" onclick="openCarDetailModal(1); return false;">Showroom 360° trong Chi tiết</a></li>
+          <li><a href="#finance">Dự toán trả góp</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 style="font-size: 0.9rem; font-weight: 800; color: var(--color-white); text-transform: uppercase; margin-bottom: 16px;">Dịch Vụ Số Hóa</h4>
+        <ul style="list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 0.9rem;">
+          <li><a href="#" onclick="window.openBookingModal(); return false;">Đặt lịch lái thử Online</a></li>
+          <li><a href="#compareSection">Đối đầu thông số 2 xe</a></li>
+          <li><a href="#" onclick="window.toggleChatbotWindow(); return false;">Tư vấn AI Chatbot 24/7</a></li>
+          <li><a href="#showrooms">Hệ thống Showroom</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 style="font-size: 0.9rem; font-weight: 800; color: var(--color-white); text-transform: uppercase; margin-bottom: 16px;">Liên Hệ Doanh Nghiệp</h4>
+        <div style="font-size: 1.35rem; font-weight: 800; color: #60A5FA; margin-bottom: 6px;">0912.345.678</div>
+        <div style="font-size: 0.85rem; color: #9CA3AF;">Email: huu.minh@mucardivn.com</div>
+        <div style="font-size: 0.85rem; color: #9CA3AF; margin-top: 4px;">Công ty TNHH FastCar Việt Nam — MST: 0316888999</div>
+      </div>
+    </div>
+
+    <div class="container" style="padding-top: 24px; border-top: 1px solid rgba(255, 255, 255, 0.1); font-size: 0.85rem; text-align: center; color: #9CA3AF;">
+      © 2026 Mucardi — Công ty TNHH FastCar Việt Nam. Thiết kế chuẩn Luxury &amp; Tech-driven (#1B365D / #C0C0C0).
+    </div>
+  </footer>
+
+  <!-- =========================================================================
+       8. FLOATING COMPARE TRAY (F13)
+       ========================================================================= -->
+  <div class="compare-tray" id="compareTray">
+    <div class="container" style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
+      <div style="display: flex; align-items: center; gap: 20px;">
+        <span style="font-weight: 800; color: var(--color-navy); font-size: 0.95rem;">
+          So sánh đối đầu (2 xe):
+        </span>
+        <div class="compare-tray-cars" id="compareTrayCars"></div>
+      </div>
+      <div class="compare-tray-actions">
+        <button class="btn btn--tech" id="btnRunCompare" onclick="runComparison()">
+          So sánh đối đầu ngay
+        </button>
+        <button class="btn btn--text" onclick="clearCompareList()">
+          Xóa tất cả
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       9. MODAL: CAR DETAILS & EMBEDDED INTERACTIVE 360° STUDIO (FR03, F10, F11)
+       ========================================================================= -->
+  <div class="modal-overlay" id="carDetailModal">
+    <div class="modal-dialog modal-dialog--xl">
+      <div class="modal-header">
+        <h3 class="modal-title" id="carDetailModalTitle">Chi Tiết Mẫu Xe &amp; Trải Nghiệm Xoay 360°</h3>
+        <button class="modal-close-btn" onclick="closeCarDetailModal()">×</button>
+      </div>
+      <div class="modal-body" id="carDetailModalBody">
+        <!-- Rendered dynamically by cars.js + studio360.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       9B. MODAL: CAR REVIEW & RATING SUBMISSION (FR08)
+       ========================================================================= -->
+  <div class="modal-overlay" id="carReviewModal" style="display: none; z-index: 1100;">
+    <div class="modal-dialog" style="max-width: 540px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Viết Đánh Giá Trải Nghiệm</h3>
+        <button class="modal-close-btn" onclick="closeReviewModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <div style="margin-bottom: 16px;">
+          <div style="font-size: 0.9rem; color: var(--color-text-muted);">Mẫu xe đang đánh giá:</div>
+          <div id="reviewModalCarName" style="font-weight: 700; color: var(--color-navy); font-size: 1.1rem; margin-top: 2px;"></div>
+        </div>
+
+        <form id="carReviewForm" onsubmit="handleReviewSubmit(event)">
+          <input type="hidden" id="reviewModalCarId" value="" />
+
+          <!-- Star Rating Picker -->
+          <div style="margin-bottom: 20px; text-align: center; background: #F8FAFC; padding: 16px; border-radius: 8px; border: 1px solid var(--color-border);">
+            <div style="font-size: 0.9rem; font-weight: 600; margin-bottom: 8px; color: var(--color-navy);">
+              Chấm điểm chất lượng xe &amp; dịch vụ
+            </div>
+            <div id="reviewStarPicker" class="star-picker" style="font-size: 2.2rem; cursor: pointer; user-select: none; display: inline-flex; gap: 6px;">
+              <span class="star-picker-item" data-value="1">★</span>
+              <span class="star-picker-item" data-value="2">★</span>
+              <span class="star-picker-item" data-value="3">★</span>
+              <span class="star-picker-item" data-value="4">★</span>
+              <span class="star-picker-item" data-value="5">★</span>
+            </div>
+            <div id="reviewStarLabel" style="font-size: 0.85rem; color: #D97706; font-weight: 600; margin-top: 4px;">
+              5 sao - Tuyệt vời, vượt xa kỳ vọng!
+            </div>
+          </div>
+
+          <div style="margin-bottom: 14px;">
+            <label class="filter-label" for="reviewTitle">Tiêu đề đánh giá (Tùy chọn)</label>
+            <input type="text" id="reviewTitle" class="filter-input" placeholder="Tóm tắt cảm nhận (VD: Xe lái cực êm, tăng tốc phấn khích...)" />
+          </div>
+
+          <div style="margin-bottom: 14px;">
+            <label class="filter-label" for="reviewComment">Nội dung đánh giá chi tiết <span style="color: var(--color-crimson);">*</span></label>
+            <textarea id="reviewComment" class="filter-input" rows="4" style="resize: vertical;" placeholder="Chia sẻ chi tiết về khả năng vận hành, độ hoàn thiện nội thất, mức tiêu thụ nhiên liệu/pin..." required></textarea>
+          </div>
+
+          <div style="margin-bottom: 20px;">
+            <label class="filter-label" for="reviewMediaUrl">Ảnh trải nghiệm thực tế (URL)</label>
+            <input type="url" id="reviewMediaUrl" class="filter-input" placeholder="https://images.unsplash.com/photo-..." />
+            <div style="font-size: 0.78rem; color: var(--color-text-muted); margin-top: 4px;">Dán link ảnh chụp thực tế cùng xe để nhận huy hiệu đóng góp nổi bật.</div>
+          </div>
+
+          <div style="display: flex; gap: 10px; justify-content: flex-end;">
+            <button type="button" class="btn btn--outline" onclick="closeReviewModal()">Hủy</button>
+            <button type="submit" id="submitReviewBtn" class="btn btn--primary">Gửi đánh giá</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       10. MODAL: HEAD-TO-HEAD COMPARISON (F13)
+       ========================================================================= -->
+  <div class="modal-overlay" id="compareModal">
+    <div class="modal-dialog modal-dialog--lg">
+      <div class="modal-header">
+        <h3 class="modal-title">So Sánh Đối Đầu 2 Mẫu Xe</h3>
+        <button class="modal-close-btn" onclick="closeCompareModal()">×</button>
+      </div>
+      <div class="modal-body" id="compareModalBody">
+        <!-- Rendered dynamically by compare.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       11. MODAL: AUTHENTICATION & EMAIL OTP / CAPTCHA / SOCIAL / 2FA (FR01, FR02)
+       ========================================================================= -->
+  <div class="modal-overlay" id="authModal">
+    <div class="modal-dialog" style="max-width: 510px;">
+      <div class="modal-header" style="flex-direction: column; align-items: stretch; gap: 12px; padding-bottom: 14px;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <div style="font-weight: 900; color: var(--color-navy); font-size: 1.05rem;">
+            Cổng Tài Khoản Thành Viên Mucardi
+          </div>
+          <button class="modal-close-btn" onclick="closeAuthModal()">×</button>
+        </div>
+
+        <!-- Highlighted Segmented Pill Switcher -->
+        <div class="auth-segmented-tabs">
+          <button type="button" class="auth-tab-pill active" id="tabLoginBtn" onclick="switchAuthTab('login')">
+            Đăng nhập
+          </button>
+          <button type="button" class="auth-tab-pill" id="tabRegisterBtn" onclick="switchAuthTab('register')">
+            Đăng ký mới
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <!-- 1. LOGIN FORM (WITH MANDATORY UPPERCASE CAPTCHA) -->
+        <div id="loginFormContainer">
+          <form id="loginForm">
+            <div style="margin-bottom: 14px;">
+              <label class="filter-label" for="loginIdentifier">Email hoặc Số điện thoại *</label>
+              <input type="text" id="loginIdentifier" class="filter-input" placeholder="Nhập email hoặc số điện thoại" required />
+            </div>
+            <div style="margin-bottom: 14px;">
+              <label class="filter-label" for="loginPassword">Mật khẩu *</label>
+              <input type="password" id="loginPassword" class="filter-input" placeholder="Nhập mật khẩu" required />
+            </div>
+
+            <!-- Mandatory Random UPPERCASE Captcha -->
+            <div style="margin-bottom: 18px; background: #F8FAFC; padding: 12px; border-radius: 8px; border: 1px solid #CBD5E1;">
+              <label class="filter-label" for="loginCaptchaInput" style="margin-bottom: 8px;">
+                Mã xác thực bảo mật Captcha
+              </label>
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <canvas id="loginCaptchaCanvas" width="148" height="42" style="border-radius: 6px; border: 1px solid #CBD5E1; flex-shrink: 0; cursor: pointer;" onclick="window.generateLoginCaptcha()" title="Bấm để đổi mã Captcha khác"></canvas>
+                <input
+                  type="text"
+                  id="loginCaptchaInput"
+                  class="filter-input"
+                  placeholder="Nhập mã"
+                  maxlength="6"
+                  autocomplete="off"
+                  style="font-weight: 800; letter-spacing: 3px; text-align: center;"
+                  required
+                />
+                <button type="button" class="btn btn--outline btn--sm" onclick="window.generateLoginCaptcha()" style="flex-shrink: 0; padding: 8px 10px;" title="Tạo mã Captcha mới">
+                  Đổi mã
+                </button>
+              </div>
+              <div id="loginCaptchaError" style="display: none; color: #DC2626; font-size: 0.78rem; font-weight: 700; margin-top: 6px;"></div>
+            </div>
+
+            <button type="submit" class="btn btn--primary" style="width: 100%; margin-bottom: 14px;">
+              Đăng nhập hệ thống
+            </button>
+          </form>
+
+          <div style="text-align: center; margin: 14px 0 12px; font-size: 0.78rem; font-weight: 700; color: var(--color-text-light);">
+            ── HOẶC ĐĂNG NHẬP TRỰC TIẾP BẰNG ──
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px;">
+            <button
+              type="button"
+              id="btnOAuthGoogle"
+              onclick="handleSocialLogin('google')"
+              style="display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 11px 16px; border-radius: 999px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #1E293B; font-weight: 700; font-size: 0.92rem; cursor: pointer; transition: all 0.18s ease; box-shadow: 0 1px 2px rgba(0,0,0,0.04);"
+              onmouseover="this.style.background='#F8FAFC'; this.style.borderColor='#94A3B8';"
+              onmouseout="this.style.background='#FFFFFF'; this.style.borderColor='#CBD5E1';"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45c-.28 1.48-1.12 2.74-2.38 3.58v2.98h3.85c2.25-2.07 3.57-5.12 3.57-8.59z"/>
+                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.85-2.98c-1.07.72-2.44 1.15-4.08 1.15-3.14 0-5.8-2.12-6.75-4.97H1.28v3.08C3.25 21.3 7.31 24 12 24z"/>
+                <path fill="#FBBC05" d="M5.25 14.29A7.22 7.22 0 0 1 4.88 12c0-.79.14-1.56.37-2.29V6.63H1.28A11.98 11.98 0 0 0 0 12c0 1.94.46 3.77 1.28 5.37l3.97-3.08z"/>
+                <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.59 1.79l3.44-3.44C17.95 1.19 15.24 0 12 0 7.31 0 3.25 2.7 1.28 6.63l3.97 3.08c.95-2.85 3.61-4.96 6.75-4.96z"/>
+              </svg>
+              <span>Tiếp tục với Google</span>
+            </button>
+
+            <button
+              type="button"
+              id="btnOAuthFacebook"
+              onclick="handleSocialLogin('facebook')"
+              style="display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 11px 16px; border-radius: 999px; border: 1px solid #1877F2; background: #1877F2; color: #FFFFFF; font-weight: 700; font-size: 0.92rem; cursor: pointer; transition: all 0.18s ease; box-shadow: 0 1px 2px rgba(24,119,242,0.2);"
+              onmouseover="this.style.background='#166FE5';"
+              onmouseout="this.style.background='#1877F2';"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#FFFFFF" d="M24 12.07C24 5.41 18.63 0 12 0S0 5.41 0 12.07c0 6.02 4.39 11.01 10.13 11.93v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.96h-1.51c-1.49 0-1.95.93-1.95 1.88v2.26h3.33l-.53 3.49h-2.8V24C19.61 23.08 24 18.09 24 12.07z"/>
+              </svg>
+              <span>Tiếp tục với Facebook</span>
+            </button>
+          </div>
+
+          <div style="text-align: center; padding-top: 12px; border-top: 1px solid #E2E8F0; font-size: 0.86rem;">
+            Chưa có tài khoản Mucardi?
+            <a href="#" onclick="switchAuthTab('register'); return false;" style="color: #2563EB; font-weight: 800; text-decoration: underline;">
+              Đăng ký tài khoản mới
+            </a>
+          </div>
+        </div>
+
+        <!-- 2. REGISTER FORM (GỬI MÃ OTP QUA EMAIL KHÁCH HÀNG) -->
+        <div id="registerFormContainer" style="display: none;">
+          <div style="background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; padding: 10px 12px; border-radius: 8px; font-size: 0.82rem; margin-bottom: 14px;">
+            <strong>Xác thực qua Email:</strong> Sau khi điền thông tin, hệ thống sẽ gửi mã OTP 6 chữ số trực tiếp tới địa chỉ <strong>Email của quý khách</strong> để kích hoạt tài khoản.
+          </div>
+
+          <form id="registerForm">
+            <div style="margin-bottom: 12px;">
+              <label class="filter-label" for="regFullName">Họ và tên khách hàng *</label>
+              <input type="text" id="regFullName" class="filter-input" placeholder="Nguyễn Văn A" required />
+            </div>
+            <div style="margin-bottom: 12px;">
+              <label class="filter-label" for="regEmail" style="color: #059669;">Email nhận mã xác thực OTP *</label>
+              <input type="email" id="regEmail" class="filter-input" placeholder="nguyenvana@gmail.com" style="border-color: #10B981; background: #F0FDF4;" required />
+            </div>
+            <div style="margin-bottom: 12px;">
+              <label class="filter-label" for="regPhone">Số điện thoại liên hệ *</label>
+              <input type="tel" id="regPhone" class="filter-input" placeholder="0912345678" required />
+            </div>
+            <div style="margin-bottom: 16px;">
+              <label class="filter-label" for="regPassword">Mật khẩu bảo mật *</label>
+              <input type="password" id="regPassword" class="filter-input" placeholder="Tối thiểu 6 ký tự" required />
+            </div>
+            <button type="submit" class="btn btn--tech" style="width: 100%; margin-bottom: 14px;">
+              Gửi mã xác thực OTP qua Email
+            </button>
+          </form>
+
+          <div style="text-align: center; padding-top: 12px; border-top: 1px solid #E2E8F0; font-size: 0.86rem;">
+            Đã có tài khoản thành viên?
+            <a href="#" onclick="switchAuthTab('login'); return false;" style="color: var(--color-navy); font-weight: 800; text-decoration: underline;">
+              Quay lại Đăng nhập
+            </a>
+          </div>
+        </div>
+
+        <!-- 3. OTP VERIFICATION FORM (EMAIL OTP) -->
+        <div id="otpFormContainer" style="display: none;">
+          <h3 style="font-weight: 800; color: var(--color-navy); margin-bottom: 6px;">Xác thực mã OTP qua Email</h3>
+          <p id="otpInfoText" style="font-size: 0.88rem; color: var(--color-text-muted); margin-bottom: 14px;">
+            Mã OTP đã được gửi đến hộp thư Email của quý khách.
+          </p>
+
+          <div id="otpDevPill" style="display: none; padding: 12px; background: #EFF6FF; border: 1px solid #93C5FD; border-radius: 8px; margin-bottom: 16px;"></div>
+
+          <form id="otpForm">
+            <div style="margin-bottom: 14px;">
+              <label class="filter-label" for="otpCodeInput">Nhập mã OTP 6 chữ số từ Email</label>
+              <input type="text" id="otpCodeInput" class="filter-input" placeholder="123456" maxlength="6" style="text-align: center; font-size: 1.5rem; letter-spacing: 8px; font-weight: 900; color: var(--color-navy);" required />
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.84rem; color: var(--color-text-muted); margin-bottom: 18px;">
+              <span>Thời gian hiệu lực: <strong id="otpTimer" style="color: var(--color-crimson); font-variant-numeric: tabular-nums;">2:00</strong></span>
+              <button type="button" class="btn btn--text btn--sm" onclick="window.resendEmailOtp()" style="color: #2563EB; font-weight: 700;">
+                Gửi lại mã qua Email
+              </button>
+            </div>
+            <button type="submit" class="btn btn--primary" style="width: 100%; margin-bottom: 10px;">
+              Xác thực Email &amp; Kích hoạt tài khoản
+            </button>
+            <button type="button" class="btn btn--outline btn--sm" style="width: 100%;" onclick="switchAuthTab('register')">
+              Đổi địa chỉ Email khác
+            </button>
+          </form>
+        </div>
+
+        <!-- 4. 2FA TOTP CHALLENGE (ADMIN) -->
+        <div id="twoFactorFormContainer" style="display: none;">
+          <h3 style="font-weight: 800; color: var(--color-navy); margin-bottom: 6px;">Bảo mật 2 lớp (2FA TOTP)</h3>
+          <p style="font-size: 0.88rem; color: var(--color-text-muted); margin-bottom: 14px;">
+            Tài khoản Quản trị viên Mucardi yêu cầu nhập mã TOTP 6 số từ ứng dụng xác thực.
+          </p>
+
+          <div style="padding: 10px 12px; background: #EFF6FF; color: #1E40AF; border-radius: 8px; font-size: 0.85rem; margin-bottom: 16px; border: 1px solid #BFDBFE;">
+            Mã xác thực Quản trị viên (TOTP): <strong>123456</strong>
+          </div>
+
+          <form id="twoFactorForm">
+            <div style="margin-bottom: 18px;">
+              <label class="filter-label" for="twoFactorCodeInput">Mã bảo mật 2FA (6 số)</label>
+              <input type="text" id="twoFactorCodeInput" class="filter-input" value="123456" placeholder="123456" maxlength="6" style="text-align: center; font-size: 1.4rem; letter-spacing: 6px; font-weight: 800;" required />
+            </div>
+            <button type="submit" class="btn btn--primary" style="width: 100%;">
+              Xác nhận quyền Quản trị
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       8. MODALS & AI WIDGETS (MILESTONE 3: FR04, FR06, FR07)
+       ========================================================================= -->
+
+  <!-- MODAL: AI VOICE SEARCH (FR04) -->
+  <div class="modal-overlay" id="voiceSearchModal">
+    <div class="modal-dialog modal-dialog--md">
+      <div class="modal-header">
+        <h3 class="modal-title">Tìm Kiếm Bằng Giọng Nói AI</h3>
+        <button class="modal-close-btn" onclick="window.closeVoiceSearchModal()">×</button>
+      </div>
+      <div class="modal-body" style="padding: 24px; text-align: center;">
+        <!-- Animated Equalizer Waves -->
+        <div class="voice-equalizer" id="voiceVisualizer">
+          <div class="eq-bar bar-1"></div>
+          <div class="eq-bar bar-2"></div>
+          <div class="eq-bar bar-3"></div>
+          <div class="eq-bar bar-4"></div>
+          <div class="eq-bar bar-5"></div>
+          <div class="eq-bar bar-6"></div>
+          <div class="eq-bar bar-7"></div>
+        </div>
+
+        <button type="button" class="voice-mic-circle" id="voiceMicBtn" onclick="window.toggleVoiceRecognition()" title="Bấm để nói hoặc dừng" style="font-size: 0.95rem; font-weight: 800;">
+          MIC
+        </button>
+
+        <p class="voice-status-label" id="voiceStatusText">Bấm nút MIC để nói hoặc chọn câu gợi ý bên dưới...</p>
+
+        <!-- Simulated Voice Input / Fallback -->
+        <div style="display: flex; gap: 8px; margin: 16px 0;">
+          <input
+            type="text"
+            id="voiceSpeechInput"
+            class="filter-input"
+            placeholder="Nói hoặc nhập câu tìm kiếm (ví dụ: Tìm xe SUV máy xăng giá tầm 2 tỷ)..."
+            onkeydown="if(event.key==='Enter') window.submitVoiceQuery()"
+          />
+          <button type="button" class="btn btn--primary" onclick="window.submitVoiceQuery()">Tìm AI</button>
+        </div>
+
+        <!-- Quick Voice Suggestion Chips -->
+        <div style="text-align: left; margin-bottom: 16px;">
+          <div style="font-size: 0.82rem; font-weight: 700; color: var(--color-navy); margin-bottom: 8px;">Câu gợi ý mẫu:</div>
+          <div class="voice-chips-container">
+            <button type="button" class="chip-pill" onclick="window.selectVoicePrompt('Tìm xe SUV máy xăng giá tầm 2 tỷ của Mercedes')">
+              "Tìm xe SUV máy xăng giá tầm 2 tỷ của Mercedes"
+            </button>
+            <button type="button" class="chip-pill" onclick="window.selectVoicePrompt('Tôi muốn tìm một chiếc xe sedan hạng sang tầm giá 2 tỷ đến 3 tỷ')">
+              "Xe sedan hạng sang tầm giá 2 tỷ đến 3 tỷ"
+            </button>
+            <button type="button" class="chip-pill" onclick="window.selectVoicePrompt('Tìm xe điện VinFast pin chạy xa giá dưới 1.5 tỷ')">
+              "Xe điện VinFast pin chạy xa dưới 1.5 tỷ"
+            </button>
+            <button type="button" class="chip-pill" onclick="window.selectVoicePrompt('Xe gia đình 7 chỗ rộng rãi sang trọng')">
+              "Xe gia đình 7 chỗ rộng rãi sang trọng"
+            </button>
+          </div>
+        </div>
+
+        <!-- Parsed Intent & Results Preview -->
+        <div id="voiceResultsContainer" style="display: none; text-align: left; margin-top: 16px; border-top: 1px solid #E5E7EB; padding-top: 16px;">
+          <div id="voiceParsedIntent" style="margin-bottom: 12px; background: #F8FAFC; padding: 12px; border-radius: 8px;"></div>
+          <div id="voiceMatchedCars" class="voice-cars-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: AI IMAGE SEARCH (FR04) -->
+  <div class="modal-overlay" id="imageSearchModal">
+    <div class="modal-dialog modal-dialog--md">
+      <div class="modal-header">
+        <h3 class="modal-title">Tìm Kiếm Bằng Hình Ảnh AI (Visual Vision)</h3>
+        <button class="modal-close-btn" onclick="window.closeImageSearchModal()">×</button>
+      </div>
+      <div class="modal-body" style="padding: 24px;">
+        <p style="font-size: 0.88rem; color: var(--color-text-muted); margin-bottom: 16px; text-align: center;" id="imageStatusText">
+          Kéo thả ảnh xe vào đây hoặc chọn loại xe mẫu bên dưới:
+        </p>
+
+        <!-- Dropzone -->
+        <div class="image-dropzone" id="imageDropzone" onclick="document.querySelector('#imageFileInput').click()">
+          <div style="font-weight: 700; color: var(--color-navy); margin-bottom: 4px;">Kéo &amp; thả tệp ảnh xe vào đây</div>
+          <div style="font-size: 0.82rem; color: var(--color-text-muted);">Hỗ trợ PNG, JPG, WEBP • Hoặc bấm để duyệt ảnh từ máy tính</div>
+          <input type="file" id="imageFileInput" accept="image/*" style="display: none;" onchange="window.handleImageFileInput(event)" />
+        </div>
+
+        <img id="imageUploadPreview" class="image-upload-preview" alt="Preview" style="display: none;" />
+
+        <!-- 4 Preset Samples -->
+        <div style="margin: 20px 0 16px;">
+          <div style="font-size: 0.82rem; font-weight: 700; color: var(--color-navy); margin-bottom: 10px; text-align: center;">
+            Hoặc thử nhanh với 4 kiểu dáng xe mẫu phổ biến:
+          </div>
+          <div class="sample-grid">
+            <div class="sample-card" onclick="window.selectPresetImageSample('suv')">
+              <span class="sample-title">SUV Gầm cao</span>
+              <span class="sample-sub">VinFast VF 8 / EQE</span>
+            </div>
+            <div class="sample-card" onclick="window.selectPresetImageSample('sedan')">
+              <span class="sample-title">Sedan Sang trọng</span>
+              <span class="sample-sub">BMW 735i / Camry</span>
+            </div>
+            <div class="sample-card" onclick="window.selectPresetImageSample('coupe')">
+              <span class="sample-title">Coupe Thể thao</span>
+              <span class="sample-sub">Porsche Taycan 4S</span>
+            </div>
+            <div class="sample-card" onclick="window.selectPresetImageSample('mpv')">
+              <span class="sample-title">MPV Chuyên cơ</span>
+              <span class="sample-sub">Toyota Alphard HEV</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Detected Features & Results -->
+        <div id="imageResultsContainer" style="display: none; border-top: 1px solid #E5E7EB; padding-top: 16px;">
+          <div id="imageDetectedFeatures"></div>
+          <div id="imageMatchedCars" class="voice-cars-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: TEST DRIVE BOOKING WIZARD (FR06) -->
+  <div class="modal-overlay" id="testDriveModal">
+    <div class="modal-dialog modal-dialog--lg">
+      <div class="modal-header">
+        <h3 class="modal-title">Đặt Lịch Lái Thử Trực Tuyến</h3>
+        <button class="modal-close-btn" onclick="window.closeBookingModal()">×</button>
+      </div>
+      <div class="modal-body" style="padding: 24px;">
+        <!-- Preselected Car Header -->
+        <div id="bookingCarHeader" style="margin-bottom: 20px;"></div>
+
+        <!-- 4-Step Stepper -->
+        <div class="wizard-stepper">
+          <div class="wizard-step-item active" data-step="1">
+            <div class="step-circle">1</div>
+            <div class="step-label">Địa điểm</div>
+          </div>
+          <div class="wizard-step-line"></div>
+          <div class="wizard-step-item" data-step="2">
+            <div class="step-circle">2</div>
+            <div class="step-label">Ngày &amp; Giờ</div>
+          </div>
+          <div class="wizard-step-line"></div>
+          <div class="wizard-step-item" data-step="3">
+            <div class="step-circle">3</div>
+            <div class="step-label">Thông tin &amp; GPLX</div>
+          </div>
+          <div class="wizard-step-line"></div>
+          <div class="wizard-step-item" data-step="4">
+            <div class="step-circle">4</div>
+            <div class="step-label">Xác nhận &amp; QR</div>
+          </div>
+        </div>
+
+        <!-- STEP 1: LOCATION -->
+        <div class="wizard-panel" data-step="1">
+          <h4 style="font-weight: 800; color: var(--color-navy); margin-bottom: 12px;">Bước 1: Chọn hình thức nhận xe lái thử</h4>
+          
+          <div class="location-toggle-group">
+            <button type="button" class="btn-location-type active" id="btnLocShowroom" onclick="window.toggleBookingLocationType('showroom')">
+              <strong>Tại Showroom Mucardi</strong>
+              <small style="color: var(--color-text-muted);">Trải nghiệm đường thử tiêu chuẩn &amp; tư vấn viên</small>
+            </button>
+            <button type="button" class="btn-location-type" id="btnLocHome" onclick="window.toggleBookingLocationType('home')">
+              <strong>Giao xe lái thử tận nhà</strong>
+              <small style="color: var(--color-text-muted);">Nhân viên lái xe đến tận địa chỉ của bạn</small>
+            </button>
+          </div>
+
+          <div id="bookingShowroomGroup" style="margin-top: 16px;">
+            <label class="filter-label" for="bookingShowroomSelect">Chọn Showroom thuận tiện:</label>
+            <select class="filter-select" id="bookingShowroomSelect" style="width: 100%;"></select>
+          </div>
+
+          <div id="bookingHomeGroup" style="margin-top: 16px; display: none;">
+            <label class="filter-label" for="bookingHomeAddress">Địa chỉ nhận xe tận nhà:</label>
+            <input type="text" id="bookingHomeAddress" class="filter-input" placeholder="Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/TP..." />
+          </div>
+
+          <div style="display: flex; justify-content: flex-end; margin-top: 24px;">
+            <button type="button" class="btn btn--primary" onclick="window.validateAndNextStep(1)">
+              Tiếp tục: Chọn ngày &amp; giờ
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 2: DATE & TIME SLOTS -->
+        <div class="wizard-panel" data-step="2" style="display: none;">
+          <h4 style="font-weight: 800; color: var(--color-navy); margin-bottom: 12px;">Bước 2: Chọn ngày và khung giờ lái thử</h4>
+
+          <!-- Collision Alert Box -->
+          <div id="bookingCollisionBox" class="booking-collision-alert" style="display: none;">
+            <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 8px;">
+              <strong id="bookingCollisionMsg" style="color: #991B1B;">Khung giờ này xe đã có khách đặt lịch. Vui lòng chọn giờ khác!</strong>
+            </div>
+            <div id="bookingCollisionChips"></div>
+          </div>
+
+          <div style="margin-bottom: 20px;">
+            <label class="filter-label" for="bookingDateInput">Ngày hẹn lái thử:</label>
+            <input type="date" id="bookingDateInput" class="filter-input" style="max-width: 240px;" />
+          </div>
+
+          <label class="filter-label">Chọn khung giờ khả dụng (Real-time Availability):</label>
+          <div id="bookingSlotsContainer" class="slots-grid"></div>
+          <div id="bookingSlotError" style="color: var(--color-crimson); font-size: 0.85rem; margin-top: 8px; display: none;">
+            Vui lòng chọn một khung giờ lái thử để tiếp tục.
+          </div>
+
+          <div style="display: flex; justify-content: space-between; margin-top: 24px;">
+            <button type="button" class="btn btn--outline" onclick="window.goToBookingStep(1)">Quay lại</button>
+            <button type="button" class="btn btn--primary" onclick="window.validateAndNextStep(2)">
+              Tiếp tục: Thông tin khách hàng
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 3: CUSTOMER INFO & GPLX -->
+        <div class="wizard-panel" data-step="3" style="display: none;">
+          <h4 style="font-weight: 800; color: var(--color-navy); margin-bottom: 12px;">Bước 3: Thông tin liên hệ &amp; Giấy phép lái xe</h4>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+            <div>
+              <label class="filter-label" for="bookingCustomerName">Họ và tên *</label>
+              <input type="text" id="bookingCustomerName" class="filter-input" placeholder="Nguyễn Văn A" required />
+            </div>
+            <div>
+              <label class="filter-label" for="bookingCustomerPhone">Số điện thoại liên hệ *</label>
+              <input type="tel" id="bookingCustomerPhone" class="filter-input" placeholder="0901234567" required />
+            </div>
+          </div>
+
+          <div style="margin-bottom: 16px;">
+            <label class="filter-label" for="bookingCustomerEmail">Email (nhận vé và mã QR)</label>
+            <input type="email" id="bookingCustomerEmail" class="filter-input" placeholder="email@example.com" />
+          </div>
+
+          <div style="margin-bottom: 18px;">
+            <label class="filter-label" for="bookingCustomerNotes">Ghi chú hoặc yêu cầu trải nghiệm đặc biệt</label>
+            <textarea id="bookingCustomerNotes" class="filter-input" rows="2" placeholder="Ví dụ: Muốn thử tính năng tự động đỗ xe, thử khả năng tăng tốc..."></textarea>
+          </div>
+
+          <!-- License Upload Area -->
+          <div style="background: #F8FAFC; border: 1px dashed #CBD5E1; border-radius: 8px; padding: 16px; margin-bottom: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+              <label class="filter-label" style="margin-bottom: 0;">Giấy phép lái xe (GPLX B2 trở lên):</label>
+              <button type="button" class="btn btn--sm btn--tech" onclick="window.useSampleLicenseB2()">
+                Sử dụng GPLX mẫu B2
+              </button>
+            </div>
+            <input type="file" id="bookingLicenseFileInput" accept="image/*" onchange="window.handleLicenseUpload(event)" />
+            <div id="bookingLicensePreviewBox" style="display: none; margin-top: 12px; text-align: center;">
+              <img id="bookingLicensePreview" alt="GPLX Preview" style="max-height: 140px; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);" />
+              <div style="font-size: 0.8rem; color: #059669; font-weight: 700; margin-top: 4px;">GPLX hợp lệ đã được tải lên</div>
+            </div>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; margin-top: 24px;">
+            <button type="button" class="btn btn--outline" onclick="window.goToBookingStep(2)">Quay lại</button>
+            <button type="button" class="btn btn--primary" id="btnSubmitBooking" onclick="window.validateAndNextStep(3)">
+              Xác nhận đặt lịch lái thử
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 4: CONFIRMATION & QR CODE -->
+        <div class="wizard-panel" data-step="4" style="display: none;">
+          <div id="bookingConfirmationCard"></div>
+
+          <div style="display: flex; justify-content: center; gap: 12px; margin-top: 24px;">
+            <button type="button" class="btn btn--outline" onclick="window.printBookingPass()">
+              In thẻ hẹn
+            </button>
+            <button type="button" class="btn btn--primary" onclick="window.closeBookingModal()">
+              Hoàn tất
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 24/7 AI CHATBOT WIDGET (FR07) -->
+  <div id="chatbotContainer">
+    <!-- Floating Launcher Button -->
+    <button type="button" id="chatbotToggleBtn" onclick="window.toggleChatbotWindow()" title="Mucardi AI Consultant 24/7">
+      <span class="bot-label">Tư vấn AI</span>
+      <span class="bot-badge" id="chatbotBadge">1</span>
+    </button>
+
+    <!-- Collapsible Chat Window -->
+    <div id="chatbotWindow" class="chatbot-window">
+      <!-- Chat Header -->
+      <div class="chat-header">
+        <div class="chat-header-info">
+          <div class="chat-avatar" style="font-size: 0.8rem; font-weight: 800;">AI</div>
+          <div>
+            <div class="chat-title">Mucardi AI Consultant</div>
+            <div class="chat-subtitle"><span class="online-indicator"></span> Trợ lý AI Trực tuyến 24/7</div>
+          </div>
+        </div>
+        <div class="chat-header-actions">
+          <button type="button" class="chat-btn-header" onclick="window.openSalesHandoverModal()" title="Kết nối chuyên viên tư vấn">
+            Gặp Sales
+          </button>
+          <button type="button" class="chat-btn-close" onclick="window.toggleChatbotWindow()">×</button>
+        </div>
+      </div>
+
+      <!-- Message History List -->
+      <div class="chat-message-list" id="chatMessageList">
+        <!-- Bot Greeting -->
+        <div class="chat-bubble chat-bubble--bot">
+          <div class="bot-avatar-badge" style="font-size: 0.72rem; font-weight: 800;">AI</div>
+          <div class="bubble-body">
+            <div class="bubble-sender">Mucardi AI Consultant 24/7</div>
+            <div class="bubble-text">
+              Xin chào quý khách! Tôi là Trợ lý ảo AI của <strong>Mucardi</strong>, sẵn sàng hỗ trợ quý khách tư vấn dòng xe theo ngân sách, xem 360°, tính trả góp và đặt lịch lái thử 24/7.
+            </div>
+            <div class="bubble-time">Vừa xong</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Suggestion Pills -->
+      <div class="chat-quick-prompts">
+        <button type="button" class="quick-pill" onclick="window.sendQuickPrompt('Tư vấn xe tầm giá 1 - 2 tỷ')">
+          Tầm giá 1 - 2 tỷ
+        </button>
+        <button type="button" class="quick-pill" onclick="window.sendQuickPrompt('Dòng xe thuần điện xu hướng 2026')">
+          Xu hướng xe điện
+        </button>
+        <button type="button" class="quick-pill" onclick="window.sendQuickPrompt('Xe gia đình 7 chỗ rộng rãi')">
+          Xe gia đình 7 chỗ
+        </button>
+        <button type="button" class="quick-pill" onclick="window.sendQuickPrompt('Tư vấn cho tôi chính sách bảo hành và lãi suất trả góp')">
+          Bảo hành &amp; Trả góp
+        </button>
+      </div>
+
+      <!-- Message Input Form -->
+      <form id="chatMessageForm" class="chat-input-row" onsubmit="event.preventDefault(); window.submitChatMessage && window.submitChatMessage();">
+        <input
+          type="text"
+          id="chatUserInput"
+          class="chat-input"
+          placeholder="Nhập câu hỏi về dòng xe, ngân sách, trả góp..."
+          autocomplete="off"
+          onkeydown="if(event.key==='Enter'){event.preventDefault(); window.submitChatMessage && window.submitChatMessage();}"
+        />
+        <button type="submit" id="chatSendBtn" class="chat-btn-send" title="Gửi tin nhắn">
+          Gửi
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: SALES HANDOVER MODAL -->
+  <div class="modal-overlay" id="chatHandoverModal">
+    <div class="modal-dialog modal-dialog--sm">
+      <div class="modal-header">
+        <h3 class="modal-title">Kết Nối Chuyên Viên Tư Vấn</h3>
+        <button class="modal-close-btn" onclick="window.closeSalesHandoverModal()">×</button>
+      </div>
+      <div class="modal-body" style="padding: 20px;">
+        <p style="font-size: 0.88rem; color: var(--color-text-muted); margin-bottom: 16px;">
+          Để lại thông tin để Chuyên viên tư vấn Mucardi liên hệ trực tiếp qua điện thoại hoặc Zalo trong vòng 15 phút.
+        </p>
+        <form onsubmit="window.submitSalesHandover(event)">
+          <div style="margin-bottom: 12px;">
+            <label class="filter-label" for="handoverCustomerName">Họ và tên *</label>
+            <input type="text" id="handoverCustomerName" class="filter-input" placeholder="Nguyễn Văn A" required />
+          </div>
+          <div style="margin-bottom: 12px;">
+            <label class="filter-label" for="handoverCustomerPhone">Số điện thoại liên hệ *</label>
+            <input type="tel" id="handoverCustomerPhone" class="filter-input" placeholder="0912345678" required />
+          </div>
+          <div style="margin-bottom: 16px;">
+            <label class="filter-label" for="handoverNotes">Mẫu xe quan tâm / Ghi chú</label>
+            <input type="text" id="handoverNotes" class="filter-input" placeholder="Ví dụ: Tư vấn VinFast VF 8 hoặc BMW X5" />
+          </div>
+          <div style="display: flex; justify-content: flex-end; gap: 8px;">
+            <button type="button" class="btn btn--outline" onclick="window.closeSalesHandoverModal()">Đóng</button>
+            <button type="submit" class="btn btn--primary">Gửi yêu cầu</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/cars.js"></script>
+  <script src="js/reviews.js"></script>
+  <script src="js/studio360.js"></script>
+  <script src="js/compare.js"></script>
+  <script src="js/loan.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/booking.js"></script>
+  <script src="js/chatbot.js"></script>
+
+  <script>
+    // Header shadow on scroll
+    window.addEventListener('scroll', () => {
+      const header = document.querySelector('#siteHeader');
+      if (header) {
+        header.classList.toggle('scrolled', window.scrollY > 20);
+      }
+    });
+
+    // Mega Menu hover intent & click support so dropdown never snaps closed prematurely
+    (function initMegaMenuInteraction() {
+      const exploreItem = document.querySelector('#navExploreItem');
+      const megaMenu = document.querySelector('#mainMegaMenu');
+      if (!exploreItem || !megaMenu) return;
+
+      let closeTimer = null;
+
+      function openMega() {
+        if (closeTimer) {
+          clearTimeout(closeTimer);
+          closeTimer = null;
+        }
+        exploreItem.classList.add('mega-open');
+      }
+
+      function scheduleCloseMega() {
+        if (closeTimer) clearTimeout(closeTimer);
+        closeTimer = setTimeout(() => {
+          exploreItem.classList.remove('mega-open');
+        }, 280);
+      }
+
+      exploreItem.addEventListener('mouseenter', openMega);
+      exploreItem.addEventListener('mouseleave', scheduleCloseMega);
+      megaMenu.addEventListener('mouseenter', openMega);
+      megaMenu.addEventListener('mouseleave', scheduleCloseMega);
+
+      window.toggleMegaMenuClick = function(event) {
+        if (event) event.preventDefault();
+        if (exploreItem.classList.contains('mega-open')) {
+          exploreItem.classList.remove('mega-open');
+        } else {
+          openMega();
+        }
+      };
+
+      // Close mega menu when clicking a link inside it or clicking outside
+      megaMenu.addEventListener('click', (e) => {
+        if (e.target.closest('a, button')) {
+          setTimeout(() => exploreItem.classList.remove('mega-open'), 80);
+        }
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!exploreItem.contains(e.target)) {
+          exploreItem.classList.remove('mega-open');
+        }
+      });
+    })();
+
+    // Mobile Drawer toggle
+    window.toggleMobileDrawer = function() {
+      const drawer = document.querySelector('#mobileDrawer');
+      const backdrop = document.querySelector('#drawerBackdrop');
+      if (drawer && backdrop) {
+        drawer.classList.toggle('open');
+        backdrop.classList.toggle('show');
+      }
+    };
+  </script>
+</body>
+</html>

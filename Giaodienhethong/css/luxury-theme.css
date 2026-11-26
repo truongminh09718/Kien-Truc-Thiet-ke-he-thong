@@ -1,0 +1,301 @@
+/**
+ * FastCar Mucardi Luxury & Tech-driven Design System
+ * Theme Tokens & Core Layout Foundations
+ * Primary: Navy (#1B365D), Silver (#C0C0C0), Light Background (#F8F9FA)
+ * Accents: Electric Blue (#2563EB), Emerald Green (#059669)
+ */
+
+:root {
+  /* Core Palette */
+  --color-navy: #1B365D;
+  --color-navy-dark: #0F1E33;
+  --color-navy-surface: #244673;
+  --color-navy-light: #2D558A;
+  --color-silver: #C0C0C0;
+  --color-silver-light: #E2E6EA;
+  --color-silver-dark: #8E9AA7;
+  --color-bg-light: #F8F9FA;
+  --color-bg-canvas: #F1F4F8;
+  --color-white: #FFFFFF;
+
+  /* High-Tech Automotive Accents */
+  --color-electric-blue: #2563EB;
+  --color-electric-blue-hover: #1D4ED8;
+  --color-electric-blue-soft: #EFF6FF;
+  --color-emerald: #059669;
+  --color-emerald-soft: #ECFDF5;
+  --color-amber: #D97706;
+  --color-amber-soft: #FEF3C7;
+  --color-crimson: #DC2626;
+  --color-crimson-soft: #FEF2F2;
+
+  /* Typography Colors */
+  --color-text-main: #111827;
+  --color-text-muted: #4B5563;
+  --color-text-light: #9CA3AF;
+  --color-text-on-navy: #F9FAFB;
+
+  /* Elevation & Glassmorphism */
+  --border-subtle: 1px solid #E5E7EB;
+  --border-silver: 1px solid #C0C0C0;
+  --border-navy: 1px solid #1B365D;
+  --shadow-sm: 0 1px 3px rgba(27, 54, 93, 0.08);
+  --shadow-card: 0 6px 20px -2px rgba(27, 54, 93, 0.08), 0 2px 6px -1px rgba(27, 54, 93, 0.04);
+  --shadow-hover: 0 20px 35px -5px rgba(27, 54, 93, 0.16), 0 10px 10px -5px rgba(27, 54, 93, 0.04);
+  --shadow-glass: 0 8px 32px 0 rgba(27, 54, 93, 0.18);
+  --glass-bg: rgba(255, 255, 255, 0.92);
+  --glass-navy: rgba(15, 30, 51, 0.94);
+  --glass-blur: blur(16px);
+
+  /* Geometry & Transition */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-full: 9999px;
+  --transition-fast: 0.18s ease;
+  --transition-smooth: 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  --font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --max-width: 1320px;
+  --nav-height: 76px;
+}
+
+/* Reset & Box Sizing */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+}
+
+body {
+  font-family: var(--font-family);
+  background-color: var(--color-bg-light);
+  color: var(--color-text-main);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+/* Utility Layout */
+.container {
+  width: 100%;
+  max-width: var(--max-width);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 20px;
+  padding-right: 20px;
+}
+
+.section {
+  padding: 64px 0;
+}
+
+.section--navy {
+  background: linear-gradient(135deg, var(--color-navy-dark) 0%, var(--color-navy) 100%);
+  color: var(--color-text-on-navy);
+}
+
+.section--alt {
+  background-color: var(--color-bg-canvas);
+}
+
+.section-header {
+  text-align: center;
+  max-width: 720px;
+  margin: 0 auto 44px;
+}
+
+.section-tag {
+  display: inline-block;
+  padding: 4px 14px;
+  background-color: var(--color-electric-blue-soft);
+  color: var(--color-electric-blue);
+  border-radius: var(--radius-full);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.section-tag--silver {
+  background: rgba(192, 192, 192, 0.2);
+  color: var(--color-silver-light);
+  border: 1px solid rgba(192, 192, 192, 0.4);
+}
+
+.section-title {
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: var(--color-navy);
+  letter-spacing: -0.5px;
+  margin-bottom: 12px;
+}
+
+.section--navy .section-title {
+  color: var(--color-white);
+}
+
+.section-subtitle {
+  font-size: 1.05rem;
+  color: var(--color-text-muted);
+}
+
+.section--navy .section-subtitle {
+  color: var(--color-silver-light);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 22px;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+}
+
+.btn--primary {
+  background-color: var(--color-navy);
+  color: var(--color-white);
+  border-color: var(--color-navy);
+}
+
+.btn--primary:hover {
+  background-color: var(--color-navy-dark);
+  border-color: var(--color-navy-dark);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(27, 54, 93, 0.25);
+}
+
+.btn--tech {
+  background-color: var(--color-electric-blue);
+  color: var(--color-white);
+}
+
+.btn--tech:hover {
+  background-color: var(--color-electric-blue-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+}
+
+.btn--outline {
+  background-color: transparent;
+  color: var(--color-navy);
+  border-color: var(--color-silver);
+}
+
+.btn--outline:hover {
+  background-color: rgba(27, 54, 93, 0.05);
+  border-color: var(--color-navy);
+}
+
+.btn--outline-white {
+  background-color: transparent;
+  color: var(--color-white);
+  border-color: var(--color-silver);
+}
+
+.btn--outline-white:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+  border-color: var(--color-white);
+}
+
+.btn--text {
+  background: transparent;
+  border: none;
+  color: var(--color-text-muted);
+  padding: 6px 12px;
+}
+
+.btn--text:hover {
+  color: var(--color-navy);
+}
+
+.btn--sm {
+  padding: 6px 14px;
+  font-size: 0.85rem;
+}
+
+.btn--lg {
+  padding: 14px 28px;
+  font-size: 1.05rem;
+  border-radius: var(--radius-md);
+}
+
+/* Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+.badge--navy {
+  background-color: var(--color-navy);
+  color: var(--color-white);
+}
+
+.badge--tech {
+  background-color: var(--color-electric-blue-soft);
+  color: var(--color-electric-blue);
+  border: 1px solid rgba(37, 99, 235, 0.2);
+}
+
+.badge--winner {
+  background-color: var(--color-emerald-soft);
+  color: var(--color-emerald);
+  border: 1px solid rgba(5, 150, 105, 0.3);
+  font-size: 0.82rem;
+}
+
+.badge--new {
+  background-color: #FEF3C7;
+  color: #B45309;
+}
+
+.badge--used {
+  background-color: #E5E7EB;
+  color: #4B5563;
+}
+
+.badge--stock {
+  background-color: var(--color-emerald-soft);
+  color: var(--color-emerald);
+}
+
+.badge--out-of-stock {
+  background-color: var(--color-crimson-soft);
+  color: var(--color-crimson);
+}

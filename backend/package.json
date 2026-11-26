@@ -1,0 +1,24 @@
+{
+  "name": "fastcar-backend",
+  "version": "1.0.0",
+  "description": "FastCar Mucardi Automotive Platform Backend API",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test tests/**/*.test.js",
+    "seed": "node src/seed/seedData.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^1.4.5-lts.1",
+    "nodemailer": "^10.6.0"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
